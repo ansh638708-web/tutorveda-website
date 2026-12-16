@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutor Veda tutor portal</title>
+<meta name="claude:search" content="Tutor sign-up and login portal for Tutor Veda. Tutors create an account, fill in their teaching profile with subjects, classes, boards, mode, area and fees, and see whether it is pending, approved or rejected. Blue and orange form page like a teacher registration or job portal.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#0a1628;--b7:#1546a0;--b5:#2563eb;--b1:#dbeafe;--b0:#eff6ff;--or:#f97316;--or2:#ea580c;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--g50:#f8fafc;--grad:linear-gradient(135deg,#1546a0,#0ea5e9)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(160deg,#eef4ff 0%,#f0f9ff 60%,#fafbff 100%);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.15;margin:0}
+a{color:var(--b5)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+header div{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);margin-right:auto}
+.logo img{width:46px;height:46px;border-radius:50%}
+.logo b{font:800 20px Sora,sans-serif}.logo b i{font-style:normal;color:var(--or)}
+main{max-width:980px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;border:0;font:700 15.5px "Plus Jakarta Sans",sans-serif;text-decoration:none;cursor:pointer}
+.btn.b{background:var(--grad);color:#fff}.btn.o{background:linear-gradient(135deg,#f97316,#fb923c);color:#fff}
+.btn.w{background:#fff;color:var(--b7);box-shadow:inset 0 0 0 1.5px var(--b1)}
+.btn:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 50px rgba(15,32,68,.10);padding:clamp(22px,4vw,40px)}
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center}
+.pitch h1{font-size:clamp(30px,4vw,44px);color:var(--navy)}
+.pitch p{color:#334155;margin:14px 0 18px;font-size:17px}
+.pitch ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;font-weight:600}
+.pitch li::before{content:"✓";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--or);color:#fff;font-size:12px;margin-right:10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--g50);border-radius:12px;padding:4px;margin-bottom:20px}
+.tabs button{min-height:44px;border:0;border-radius:10px;background:none;font:700 15px "Plus Jakarta Sans",sans-serif;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--b7);box-shadow:0 2px 8px rgba(15,32,68,.08)}
+label{display:block;font-weight:700;font-size:13.5px;color:#334155}
+input,select,textarea{width:100%;margin-top:5px;font:16px "Plus Jakarta Sans",sans-serif;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--g50);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--b5);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+input[readonly]{color:var(--mute)}
+.stack{display:grid;gap:14px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.full{grid-column:1/-1}
+.msg{padding:12px 14px;border-radius:12px;font-weight:600;font-size:14.5px}
+.msg:empty{display:none}
+.msg.err{background:#fef2f2;color:#b91c1c}.msg.ok{background:#ecfdf5;color:#047857}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:700;font-size:13.5px;color:#334155;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--g50);font-weight:600;font-size:14px;cursor:pointer;min-height:40px}
+.chips input{width:auto;min-height:0;margin:0;accent-color:var(--b5)}
+.chips label:has(input:checked){border-color:var(--b5);background:var(--b0);color:var(--b7)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.top h2{font-size:clamp(24px,3vw,32px);color:var(--navy)}
+.top p{color:var(--mute)}
+.status{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:16px;margin-bottom:22px;font-size:15px}
+.status b{display:block;font-size:16px}
+.status.pending{background:#fffbeb;border:1px solid #fde68a}
+.status.approved{background:#ecfdf5;border:1px solid #a7f3d0}
+.status.rejected{background:#fef2f2;border:1px solid #fecaca}
+.status.none{background:var(--b0);border:1px solid var(--b1)}
+.status i{font-style:normal;font-size:22px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.hint{font-size:13.5px;color:var(--mute);margin-top:4px}
+[hidden]{display:none!important}
+@media(max-width:800px){.auth{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:480px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div>
+ <a class="logo" href="index.html"><img src="logo.png" alt="Tutor Veda logo"><b>Tutor <i>Veda</i></b></a>
+ <button class="btn w" id="logout" hidden>Log out</button>
+</div></header>
+
+<main>
+ <p id="boot" style="text-align:center;color:var(--mute)">Loading…</p>
+
+ <!-- signed out -->
+ <section class="auth" id="v-auth" hidden>
+  <div class="pitch">
+   <h1>Teach with Tutor Veda</h1>
+   <p>Create your free tutor account, fill in your teaching profile, and our team will review it. Approved tutors get matched with students near them or online.</p>
+   <ul><li>Free registration</li><li>Choose your subjects, area and timings</li><li>Regular tuition requirements</li><li>Support from our team on WhatsApp</li></ul>
+  </div>
+  <div class="card">
+   <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="t-up" aria-selected="true">Sign up</button>
+    <button type="button" role="tab" id="t-in" aria-selected="false">Log in</button>
+   </div>
+   <form class="stack" id="f-auth" novalidate>
+    <label>Email<input id="a-email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+    <label>Password<input id="a-pass" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required></label>
+    <div class="msg" id="a-msg" role="alert"></div>
+    <button class="btn o" type="submit" id="a-btn">Create tutor account</button>
+   </form>
+  </div>
+ </section>
+
+ <!-- signed in -->
+ <section id="v-prof" hidden>
+  <div class="top">
+   <div><h2>Your tutor profile</h2><p id="who"></p></div>
+  </div>
+  <div class="status none" id="st"><i>📝</i><div><b>Complete your profile</b>Fill in the details below and submit them for review.</div></div>
+  <form class="card stack" id="f-prof" novalidate>
+   <div class="g2">
+    <label>Full name<input id="p-name" autocomplete="name" maxlength="100" required></label>
+    <label>Mobile number<input id="p-phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile" required></label>
+    <label>Email<input id="p-email" type="email" readonly></label>
+    <label>Gender<select id="p-gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+    <label>Highest qualification<input id="p-qual" maxlength="150" placeholder="e.g. M.Sc Mathematics, B.Ed" required></label>
+    <label>Teaching experience (years)<input id="p-exp" type="number" min="0" max="60" inputmode="numeric" placeholder="e.g. 3"></label>
+   </div>
+   <fieldset><legend>Subjects you teach</legend><div class="chips" id="p-subs"></div></fieldset>
+   <fieldset><legend>Boards</legend><div class="chips" id="p-boards"></div></fieldset>
+   <div class="g3">
+    <label class="full">Classes you teach<input id="p-classes" maxlength="150" placeholder="e.g. Class 6 to 10, JEE"></label>
+    <label>Mode<select id="p-mode"><option>Home</option><option>Online</option><option>Home &amp; Online</option></select></label>
+    <label>Area / locality<input id="p-area" maxlength="150" placeholder="Your locality"></label>
+    <label>City<input id="p-city" maxlength="80" placeholder="Your city"></label>
+    <label>Expected fee per month (₹)<input id="p-fee" type="number" min="0" max="200000" inputmode="numeric" placeholder="e.g. 4000"></label>
+   </div>
+   <label>About you<textarea id="p-about" maxlength="1000" placeholder="Your teaching style, achievements, available timings…"></textarea></label>
+   <p class="hint">Your phone number and email are never shown on the website. Only your first name, subjects, qualification, experience, area and fee appear after approval.</p>
+   <div class="msg" id="p-msg" role="alert"></div>
+   <div class="actions"><button class="btn b" type="submit" id="p-btn">Submit for review</button><a class="btn w" id="p-wa" href="#">Questions? WhatsApp us</a></div>
+  </form>
+ </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const db = window.TV && window.TV.db;
+const SUBJECTS = ['Mathematics','Physics','Chemistry','Biology','Science','English','Hindi','Social Studies','Computer Science','Accountancy','Economics','Sanskrit','All subjects (primary)','Spoken English'];
+const BOARDS = ['CBSE','ICSE / ISC','State Board','IB','IGCSE','NIOS'];
+const chips = (id, list, name) => $(id).innerHTML = list.map(s=>`<label><input type="checkbox" name="${name}" value="${s}">${s}</label>`).join('');
+chips('p-subs', SUBJECTS, 'sub'); chips('p-boards', BOARDS, 'board');
+$('p-wa').href = `https://wa.me/${window.TV ? window.TV.whatsapp : ''}?text=${encodeURIComponent('Hello Tutor Veda, I have a question about my tutor registration.')}`;
+
+let mode = 'up', user = null;
+const show = v => { $('boot').hidden = true; $('v-auth').hidden = v!=='auth'; $('v-prof').hidden = v!=='prof'; $('logout').hidden = v!=='prof'; };
+const setMsg = (el, text, kind) => { el.textContent = text; el.className = 'msg ' + (kind||'err'); };
+
+if(!db){ $('boot').textContent = 'Could not connect. Please check your internet connection and reload the page.'; }
+
+/* tabs */
+const setTab = m => {
+ mode = m;
+ $('t-up').setAttribute('aria-selected', m==='up'); $('t-in').setAttribute('aria-selected', m==='in');
+ $('a-btn').textContent = m==='up' ? 'Create tutor account' : 'Log in';
+ $('a-pass').autocomplete = m==='up' ? 'new-password' : 'current-password';
+ setMsg($('a-msg'), '');
+};
+$('t-up').addEventListener('click', ()=>setTab('up'));
+$('t-in').addEventListener('click', ()=>setTab('in'));
+
+$('f-auth').addEventListener('submit', async e=>{
+ e.preventDefault();
+ const email = $('a-email').value.trim(), password = $('a-pass').value, msg = $('a-msg'), btn = $('a-btn');
+ if(!/^\S+@\S+\.\S+$/.test(email)) return setMsg(msg, 'Please enter a valid email address.');
+ if(password.length < 6) return setMsg(msg, 'Password must be at least 6 characters.');
+ btn.disabled = true;
+ try{
+  if(mode==='up'){
+   const { data, error } = await db.auth.signUp({ email, password });
+   if(error) throw error;
+   if(!data.session){ setTab('in'); setMsg(msg, 'Account created. Please open the confirmation link sent to your email, then log in here.', 'ok'); }
+  }else{
+   const { error } = await db.auth.signInWithPassword({ email, password });
+   if(error) throw error;
+  }
+ }catch(err){
+  const m = String(err.message||err);
+  setMsg(msg, /registered/i.test(m) ? 'This email is already registered. Please log in instead.' : /invalid login/i.test(m) ? 'Wrong email or password.' : /confirm/i.test(m) ? 'Please confirm your email first, then log in.' : m);
+ }finally{ btn.disabled = false; }
+});
+
+$('logout').addEventListener('click', async ()=>{ await db.auth.signOut(); });
+
+/* profile */
+const STATUS = {
+ none:['📝','Complete your profile','Fill in the details below and submit them for review.'],
+ pending:['⏳','Profile under review','Our team will review your profile and contact you soon. Any edit sends it back for review.'],
+ approved:['✅','Profile approved','You are a verified Tutor Veda tutor. Your profile is visible on the website.'],
+ rejected:['⚠️','Profile not approved','Please update your details or message us on WhatsApp to know more.']
+};
+const setStatus = s => { const [i,b,t] = STATUS[s]; $('st').className = 'status ' + s; $('st').innerHTML = `<i>${i}</i><div><b>${b}</b><span></span></div>`; $('st').querySelector('span').textContent = t; };
+const checked = name => [...document.querySelectorAll(`input[name=${name}]:checked`)].map(i=>i.value);
+const setChecked = (name, vals) => document.querySelectorAll(`input[name=${name}]`).forEach(i=>i.checked = (vals||[]).includes(i.value));
+
+async function loadProfile(){
+ $('who').textContent = 'Signed in as ' + user.email;
+ $('p-email').value = user.email;
+ const { data, error } = await db.from('tutors').select('*').eq('id', user.id).maybeSingle();
+ if(error){ setMsg($('p-msg'), 'Could not load your profile: ' + error.message); return; }
+ if(!data){ setStatus('none'); $('p-btn').textContent = 'Submit for review'; return; }
+ setStatus(data.status);
+ $('p-btn').textContent = 'Save changes';
+ $('p-name').value = data.full_name||''; $('p-phone').value = data.phone||''; $('p-gender').value = data.gender||'';
+ $('p-qual').value = data.qualification||''; $('p-exp').value = data.experience ?? ''; $('p-classes').value = data.classes||'';
+ $('p-mode').value = data.mode||'Home'; $('p-area').value = data.area||''; $('p-city').value = data.city||'';
+ $('p-fee').value = data.fee ?? ''; $('p-about').value = data.about||'';
+ setChecked('sub', data.subjects); setChecked('board', data.boards);
+}
+
+$('f-prof').addEventListener('submit', async e=>{
+ e.preventDefault();
+ const msg = $('p-msg'), btn = $('p-btn');
+ const phone = $('p-phone').value.replace(/\D/g,'');
+ const num = id => $(id).value === '' ? null : Math.max(0, parseInt($(id).value, 10) || 0);
+ if($('p-name').value.trim().length < 2) return setMsg(msg, 'Please enter your full name.');
+ if(!/^[6-9]\d{9}$/.test(phone)) return setMsg(msg, 'Please enter a valid 10-digit mobile number.');
+ if(!$('p-qual').value.trim()) return setMsg(msg, 'Please enter your qualification.');
+ if(!checked('sub').length) return setMsg(msg, 'Please choose at least one subject.');
+ const row = {
+  id: user.id, full_name: $('p-name').value.trim(), phone, email: user.email,
+  gender: $('p-gender').value || null, qualification: $('p-qual').value.trim(),
+  experience: num('p-exp'), subjects: checked('sub'), boards: checked('board'),
+  classes: $('p-classes').value.trim() || null, mode: $('p-mode').value,
+  area: $('p-area').value.trim() || null, city: $('p-city').value.trim() || null,
+  fee: num('p-fee'), about: $('p-about').value.trim() || null
+ };
+ btn.disabled = true;
+ const { error } = await db.from('tutors').upsert(row, { onConflict: 'id' });
+ btn.disabled = false;
+ if(error) return setMsg(msg, 'Could not save: ' + error.message);
+ setMsg(msg, 'Saved! Your profile has been sent to the Tutor Veda team for review.', 'ok');
+ setStatus('pending'); btn.textContent = 'Save changes';
+});
+
+if(db){
+ db.auth.onAuthStateChange((_evt, session)=>{
+  const u = session ? session.user : null;
+  if(u && (!user || user.id !== u.id)){ user = u; show('prof'); setTimeout(loadProfile, 0); }
+  else if(!u){ user = null; show('auth'); }
+ });
+}
+}
+</script>
+</body>
+</html>
