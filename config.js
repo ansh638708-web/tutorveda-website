@@ -4,7 +4,7 @@
 window.TV = {
   url: 'https://pcjzrdswqwozirmgmtpb.supabase.co',
   key: 'sb_publishable_xb7Wbpap7VxjqejC8pH9nA_VZOTefBd',
-  whatsapp: '918808902496'
+  whatsapp: '918881502560'
 };
 window.TV.db = (window.supabase && window.supabase.createClient)
   ? window.supabase.createClient(window.TV.url, window.TV.key)
