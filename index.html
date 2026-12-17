@@ -191,6 +191,8 @@ input:focus,select:focus{outline:none;border-color:var(--b5);background:#fff;box
 .tt{display:flex;gap:14px;align-items:center}
 .av{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 22px Sora,sans-serif;color:#fff;background:var(--grad)}
 .tutor:nth-child(2n) .av{background:linear-gradient(135deg,#f97316,#fbbf24)}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 2px var(--b1)}
+.tbio{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tt h3{font-size:18px}
 .ver{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:#059669}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -587,9 +589,9 @@ async function loadTutors(){
  const T = data.map(t=>{
   const parts = String(t.full_name||'Tutor').trim().split(/\s+/);
   const nm = parts[0] + (parts[1] ? ' ' + parts[1][0] + '.' : '');
-  return [esc(nm[0].toUpperCase()), esc(nm), (t.subjects||[]).map(esc), esc(t.qualification||''), (t.experience??0)+' yrs', esc(t.mode||'Home'), esc(t.classes||'—'), t.fee ? '₹'+Number(t.fee).toLocaleString('en-IN') : 'On request', nm, (t.subjects||[]).join(', ')];
+  return [esc(nm[0].toUpperCase()), esc(nm), (t.subjects||[]).map(esc), esc(t.qualification||''), (t.experience??0)+' yrs', esc(t.mode||'Home'), esc(t.classes||'—'), t.fee ? '₹'+Number(t.fee).toLocaleString('en-IN') : 'On request', nm, (t.subjects||[]).join(', '), t.photo_path ? esc(db.storage.from('tutor-photos').getPublicUrl(t.photo_path).data.publicUrl) : '', esc(t.about||'')];
  });
- $('tlist').innerHTML = T.map(t=>`<div class="tutor"><div class="tt"><div class="av">${t[0]}</div><div><h3>${t[1]}</h3><span class="ver">✔ Verified expert</span></div></div><div class="chips">${t[2].map(c=>`<span>${c}</span>`).join('')}</div><div class="meta"><span>🎓 <b>${t[3]}</b></span><span>⏳ <b>${t[4]}</b> exp.</span><span>🏠 <b>${t[5]}</b></span><span>📚 <b>${t[6]}</b></span></div><div class="fee"><span>Starting fee</span><b>${t[7]}<small style="font-size:13px;color:var(--mute)"> /month</small></b></div><a class="btn b" href="${esc(waUrl(`Hello Tutor Veda, I'd like a free demo with ${t[8]} (${t[9]}).`))}">Book free demo</a></div>`).join('');
+ $('tlist').innerHTML = T.map(t=>`<div class="tutor"><div class="tt"><div class="av">${t[10] ? `<img src="${t[10]}" alt="Photo of ${t[1]}" loading="lazy">` : t[0]}</div><div><h3>${t[1]}</h3><span class="ver">✔ Verified expert</span></div></div>${t[11] ? `<p class="tbio">${t[11]}</p>` : ''}<div class="chips">${t[2].map(c=>`<span>${c}</span>`).join('')}</div><div class="meta"><span>🎓 <b>${t[3]}</b></span><span>⏳ <b>${t[4]}</b> exp.</span><span>🏠 <b>${t[5]}</b></span><span>📚 <b>${t[6]}</b></span></div><div class="fee"><span>Starting fee</span><b>${t[7]}<small style="font-size:13px;color:var(--mute)"> /month</small></b></div><a class="btn b" href="${esc(waUrl(`Hello Tutor Veda, I'd like a free demo with ${t[8]} (${t[9]}).`))}">Book free demo</a></div>`).join('');
 }
 loadTutors().catch(()=>{});
 

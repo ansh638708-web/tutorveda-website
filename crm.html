@@ -108,6 +108,17 @@ td select{min-height:36px;padding:4px 8px;font-size:14px;width:auto}
 .st-pending{background:#fef3c7;color:#92400e}.st-approved{background:#ecfdf5;color:#047857}.st-rejected{background:#fef2f2;color:#b91c1c}
 .tc .about{font-size:14px;color:#334155;background:var(--g50);border-radius:10px;padding:10px;white-space:pre-wrap}
 .tc .acts{display:flex;flex-wrap:wrap;gap:8px}
+img.av{object-fit:cover;width:56px;height:56px;border:2px solid var(--b1)}
+.tc .docs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.miss{font-size:13px;font-weight:700;color:#b45309;background:#fffbeb;border-radius:8px;padding:6px 10px}
+dialog.wide{width:min(94vw,780px);max-height:92vh;overflow:auto}
+.eg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.eg .full{grid-column:1/-1}
+.eg .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.eg .chips label{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
+.eg .chips input{width:auto;min-height:0;margin:0}
+.eg textarea{min-height:110px}
+@media(max-width:600px){.eg{grid-template-columns:minmax(0,1fr)}}
 
 /* jobs */
 .jform{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:18px}
@@ -180,6 +191,7 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
     <select id="ts"><option value="pending">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All tutors</option></select>
     <input id="tq" type="search" placeholder="Search name, subject, area…">
    </div>
+   <div class="msg" id="t-msg" role="alert" style="margin-bottom:12px"></div>
    <div class="tgrid" id="tgrid"></div>
   </section>
 
@@ -207,6 +219,32 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
   <h3 id="dlg-t">Notes</h3>
   <textarea id="dlg-x" maxlength="2000"></textarea>
   <div class="acts"><button class="btn w" value="cancel" type="submit">Cancel</button><button class="btn b" value="save" type="submit" id="dlg-save">Save</button></div>
+ </form>
+</dialog>
+
+<dialog id="edlg" class="wide">
+ <form id="ef" novalidate>
+  <h3 id="e-title">Edit tutor profile</h3>
+  <div class="eg">
+   <label>Full name<input id="e-name" maxlength="100"></label>
+   <label>Mobile<input id="e-phone" type="tel" inputmode="numeric" maxlength="10"></label>
+   <label>Email<input id="e-email" type="email" maxlength="150"></label>
+   <label>Gender<select id="e-gender"><option value="">Not set</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+   <label>Qualification<input id="e-qual" maxlength="150"></label>
+   <label>Experience (years)<input id="e-exp" type="number" min="0" max="60" inputmode="numeric"></label>
+   <div class="full"><b style="font-size:13px">Subjects</b><div class="chips" id="e-subs"></div></div>
+   <div class="full"><b style="font-size:13px">Boards</b><div class="chips" id="e-boards"></div></div>
+   <label>Classes<input id="e-classes" maxlength="150"></label>
+   <label>Mode<select id="e-mode"><option>Home</option><option>Online</option><option>Home &amp; Online</option></select></label>
+   <label>Area<input id="e-area" maxlength="150"></label>
+   <label>City<input id="e-city" maxlength="80"></label>
+   <label>Fee per month (₹)<input id="e-fee" type="number" min="0" max="200000" inputmode="numeric"></label>
+   <label>ID proof type<select id="e-idtype"><option value="">Not set</option><option>Aadhaar card</option><option>PAN card</option><option>Voter ID</option><option>Driving licence</option><option>Passport</option></select></label>
+   <label class="full">Bio<textarea id="e-about" maxlength="1000"></textarea></label>
+   <label class="full">Replace profile photo (optional)<input type="file" id="e-photo" accept="image/jpeg,image/png,image/webp"></label>
+  </div>
+  <div class="msg" id="e-msg" role="alert" style="margin-top:12px"></div>
+  <div class="acts"><button type="button" class="btn w" id="e-cancel">Cancel</button><button type="submit" class="btn b" id="e-save">Save changes</button></div>
  </form>
 </dialog>
 
@@ -359,11 +397,19 @@ function downloadCsv(){
 }
 
 /* tutors */
+const PHOTO_BUCKET='tutor-photos', DOC_BUCKET='tutor-docs';
+const T_SUBJECTS=['Mathematics','Physics','Chemistry','Biology','Science','English','Hindi','Social Studies','Computer Science','Accountancy','Economics','Sanskrit','All subjects (primary)','Spoken English'];
+const T_BOARDS=['CBSE','ICSE / ISC','State Board','IB','IGCSE','NIOS'];
+const photoUrl = p => db.storage.from(PHOTO_BUCKET).getPublicUrl(p).data.publicUrl;
+function docLink(label, path){
+ return path ? `<button class="btn w sm" data-act="doc" data-path="${esc(path)}">📄 ${esc(label)}: View</button>`
+             : `<span class="miss">⚠ ${esc(label)} missing</span>`;
+}
 function renderTutors(){
  const s = $('ts').value, q = $('tq').value.trim().toLowerCase();
  const T = TUTORS.filter(t => (!s || t.status===s) && (!q || [t.full_name,t.area,t.city,t.qualification,(t.subjects||[]).join(' ')].join(' ').toLowerCase().includes(q)));
  $('tgrid').innerHTML = T.map(t=>`<article class="tc" data-id="${t.id}">
-  <header><div class="av">${esc((t.full_name||'?')[0].toUpperCase())}</div><div><h3>${esc(t.full_name)}</h3><span class="pill st-${t.status}">${t.status[0].toUpperCase()+t.status.slice(1)}</span> <small style="color:var(--mute)">· joined ${fmt(t.created_at)}</small></div></header>
+  <header>${t.photo_path ? `<img class="av" src="${esc(photoUrl(t.photo_path))}" alt="">` : `<div class="av">${esc((t.full_name||'?')[0].toUpperCase())}</div>`}<div><h3>${esc(t.full_name)}</h3><span class="pill st-${t.status}">${t.status[0].toUpperCase()+t.status.slice(1)}</span> <small style="color:var(--mute)">· joined ${fmt(t.created_at)}</small></div></header>
   <dl>
    <dt>Phone</dt><dd>${esc(t.phone)}</dd><dt>Email</dt><dd>${esc(t.email||'—')}</dd>
    <dt>Qualification</dt><dd>${esc(t.qualification)}</dd><dt>Experience</dt><dd>${t.experience ?? '—'} yrs</dd>
@@ -371,12 +417,15 @@ function renderTutors(){
    <dt>Classes</dt><dd>${esc(t.classes||'—')}</dd><dt>Mode</dt><dd>${esc(t.mode||'—')}${t.gender?' · '+esc(t.gender):''}</dd>
    <dt>Area</dt><dd>${esc([t.area,t.city].filter(Boolean).join(', ')||'—')}</dd><dt>Fee</dt><dd>${t.fee ? '₹'+Number(t.fee).toLocaleString('en-IN')+'/month' : '—'}</dd>
   </dl>
-  ${t.about ? `<div class="about">${esc(t.about)}</div>` : ''}
+  <div class="docs">${docLink(t.id_type || 'ID proof', t.id_doc_path)}${docLink('Marksheet / degree', t.qual_doc_path)}${t.photo_path ? '' : '<span class="miss">⚠ Photo missing</span>'}</div>
+  ${t.about ? `<div class="about"><b>Bio:</b> ${esc(t.about)}</div>` : ''}
+  ${t.status==='rejected' && t.reject_reason ? `<div class="about" style="background:#fef2f2"><b>Rejection reason (tutor sees this):</b> ${esc(t.reject_reason)}</div>` : ''}
   ${t.admin_notes ? `<div class="about" style="background:#fffbeb"><b>Admin note:</b> ${esc(t.admin_notes)}</div>` : ''}
   <div class="acts">
-   ${t.status!=='approved' ? '<button class="btn g sm" data-act="approved">✓ Approve</button>' : ''}
-   ${t.status!=='rejected' ? '<button class="btn r sm" data-act="rejected">✕ Reject</button>' : ''}
+   ${t.status!=='approved' ? '<button class="btn g sm" data-act="approve">✓ Approve</button>' : ''}
+   ${t.status!=='rejected' ? '<button class="btn r sm" data-act="reject">✕ Reject</button>' : ''}
    ${t.status!=='pending' ? '<button class="btn w sm" data-act="pending">Move to pending</button>' : ''}
+   <button class="btn b sm" data-act="edit">✎ Edit</button>
    <button class="btn w sm" data-act="note">Note</button>
    <a class="btn w sm" href="tel:+91${esc(t.phone)}">Call</a>
    <a class="btn sm" style="background:#25d366;color:#fff" href="${esc(wa(t.phone,`Hello ${t.full_name}, this is Tutor Veda regarding your tutor registration.`))}" target="_blank" rel="noopener">WhatsApp</a>
@@ -384,27 +433,100 @@ function renderTutors(){
   </div>
  </article>`).join('') || `<div class="panel empty">${TUTORS.length ? 'No tutors in this list.' : 'No tutors have registered yet. Share your website\'s "Join as Tutor" link.'}</div>`;
 }
+async function setTutor(id, patch){
+ const { error } = await db.from('tutors').update(patch).eq('id', id);
+ if(error){ alertMsg('Could not update tutor: ' + error.message); return false; }
+ Object.assign(TUTORS.find(x=>x.id===id), patch); renderTutors(); renderDash(); return true;
+}
 async function onTutorClick(e){
  const b = e.target.closest('button[data-act]'); if(!b) return;
  const id = b.closest('[data-id]').dataset.id, t = TUTORS.find(x=>x.id===id), act = b.dataset.act;
- if(['approved','rejected','pending'].includes(act)){
-  b.disabled = true;
-  const { error } = await db.from('tutors').update({ status: act }).eq('id', id);
-  b.disabled = false;
-  if(error) return alertMsg('Could not update tutor: ' + error.message);
-  t.status = act; renderTutors(); renderDash();
+ if(act==='doc'){
+  const w = window.open('', '_blank');
+  const { data, error } = await db.storage.from(DOC_BUCKET).createSignedUrl(b.dataset.path, 600);
+  if(error || !data){ if(w) w.close(); return alertMsg('Could not open document: ' + (error ? error.message : '')); }
+  if(w) w.location = data.signedUrl; else location.href = data.signedUrl;
+  return;
  }
- if(act==='note') openNote('Admin note for ' + t.full_name, t.admin_notes||'', async text=>{
-  const { error } = await db.from('tutors').update({ admin_notes: text || null }).eq('id', id);
-  if(error) return alertMsg('Could not save note: ' + error.message);
-  t.admin_notes = text || null; renderTutors();
- });
+ if(act==='approve'){
+  const miss = [!t.photo_path && 'photo', !t.id_doc_path && 'ID proof', !t.qual_doc_path && 'marksheet'].filter(Boolean);
+  if(miss.length && !b.dataset.armed){ b.dataset.armed='1'; b.textContent = 'Missing ' + miss.join(', ') + '. Approve anyway?'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent='✓ Approve'; } }, 4000); return; }
+  b.disabled = true; await setTutor(id, { status:'approved', reject_reason:null }); return;
+ }
+ if(act==='pending'){ b.disabled = true; await setTutor(id, { status:'pending' }); return; }
+ if(act==='reject') return openNote('Reason for rejecting ' + t.full_name + ' (the tutor will see this)', t.reject_reason || 'Please upload a clear ID proof and marksheet.', async text=>{ await setTutor(id, { status:'rejected', reject_reason: text || null }); });
+ if(act==='note') return openNote('Private admin note for ' + t.full_name, t.admin_notes||'', async text=>{ await setTutor(id, { admin_notes: text || null }); });
+ if(act==='edit') return openEdit(t);
  if(act==='del') confirm2(b, async ()=>{
   const { error } = await db.from('tutors').delete().eq('id', id);
   if(error) return alertMsg('Could not delete: ' + error.message);
+  if(t.photo_path) await db.storage.from(PHOTO_BUCKET).remove([t.photo_path]);
+  const docs = [t.id_doc_path, t.qual_doc_path].filter(Boolean); if(docs.length) await db.storage.from(DOC_BUCKET).remove(docs);
   TUTORS = TUTORS.filter(x=>x.id!==id); renderTutors(); renderDash();
  });
 }
+
+/* edit tutor (admin) */
+let editing = null;
+const chipsHtml = (list, name) => list.map(v=>`<label><input type="checkbox" name="${name}" value="${esc(v)}">${esc(v)}</label>`).join('');
+$('e-subs').innerHTML = chipsHtml(T_SUBJECTS, 'esub'); $('e-boards').innerHTML = chipsHtml(T_BOARDS, 'eboard');
+function shrink(file, maxDim, quality){
+ return new Promise((res, rej)=>{
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = ()=>{ const k = Math.min(1, maxDim/Math.max(img.width,img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); c.toBlob(b=>b?res(b):rej(new Error('Could not read image')),'image/jpeg',quality); };
+  img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error('Not a readable image')); };
+  img.src = url;
+ });
+}
+function openEdit(t){
+ editing = t;
+ const v = (id, x) => $(id).value = x ?? '';
+ v('e-name', t.full_name); v('e-phone', t.phone); v('e-email', t.email); v('e-gender', t.gender); v('e-qual', t.qualification);
+ v('e-exp', t.experience); v('e-classes', t.classes); v('e-mode', t.mode || 'Home'); v('e-area', t.area); v('e-city', t.city);
+ v('e-fee', t.fee); v('e-about', t.about); v('e-idtype', t.id_type); $('e-photo').value = '';
+ document.querySelectorAll('input[name=esub]').forEach(i=>i.checked = (t.subjects||[]).includes(i.value));
+ document.querySelectorAll('input[name=eboard]').forEach(i=>i.checked = (t.boards||[]).includes(i.value));
+ $('e-msg').textContent = ''; $('e-msg').className = 'msg';
+ $('e-title').textContent = 'Edit profile: ' + t.full_name;
+ $('edlg').showModal();
+}
+$('e-cancel').addEventListener('click', ()=>$('edlg').close());
+$('ef').addEventListener('submit', async e=>{
+ e.preventDefault();
+ const t = editing, m = $('e-msg'), btn = $('e-save'); m.className = 'msg err';
+ const phone = $('e-phone').value.replace(/\D/g,'');
+ const num = id => $(id).value === '' ? null : Math.max(0, parseInt($(id).value,10) || 0);
+ if($('e-name').value.trim().length < 2){ m.textContent = 'Name is too short.'; return; }
+ if(!/^[6-9]\d{9}$/.test(phone)){ m.textContent = 'Enter a valid 10-digit mobile number.'; return; }
+ if(!$('e-qual').value.trim()){ m.textContent = 'Qualification is required.'; return; }
+ const patch = {
+  full_name: $('e-name').value.trim(), phone, email: $('e-email').value.trim() || null, gender: $('e-gender').value || null,
+  qualification: $('e-qual').value.trim(), experience: num('e-exp'), classes: $('e-classes').value.trim() || null,
+  mode: $('e-mode').value, area: $('e-area').value.trim() || null, city: $('e-city').value.trim() || null, fee: num('e-fee'),
+  about: $('e-about').value.trim() || null, id_type: $('e-idtype').value || null,
+  subjects: [...document.querySelectorAll('input[name=esub]:checked')].map(i=>i.value),
+  boards: [...document.querySelectorAll('input[name=eboard]:checked')].map(i=>i.value)
+ };
+ btn.disabled = true; let newPhoto = null;
+ try{
+  const f = $('e-photo').files[0];
+  if(f){
+   const blob = await shrink(f, 700, 0.86);
+   newPhoto = `${t.id}/photo-${Date.now()}.jpg`;
+   const { error } = await db.storage.from(PHOTO_BUCKET).upload(newPhoto, blob, { contentType:'image/jpeg', upsert:false });
+   if(error){ newPhoto = null; throw new Error('Photo upload failed: ' + error.message); }
+   patch.photo_path = newPhoto;
+  }
+  const oldPhoto = t.photo_path;
+  const { error } = await db.from('tutors').update(patch).eq('id', t.id);
+  if(error) throw new Error('Could not save: ' + error.message);
+  if(newPhoto && oldPhoto) await db.storage.from(PHOTO_BUCKET).remove([oldPhoto]);
+  Object.assign(t, patch); renderTutors(); $('edlg').close();
+ }catch(err){
+  if(newPhoto) await db.storage.from(PHOTO_BUCKET).remove([newPhoto]);
+  m.textContent = err.message || String(err);
+ }finally{ btn.disabled = false; }
+});
 
 /* jobs */
 function renderJobs(){
@@ -448,7 +570,7 @@ async function onJobClick(e){
 let onSave = null;
 function openNote(title, text, fn){ $('dlg-t').textContent = title; $('dlg-x').value = text; onSave = fn; $('dlg').showModal(); $('dlg-x').focus(); }
 $('dlg').addEventListener('close', ()=>{ if($('dlg').returnValue==='save' && onSave) onSave($('dlg-x').value.trim()); onSave = null; });
-function alertMsg(t){ const m = $('j-msg'); m.className = 'msg err'; m.textContent = t; $('d-when').textContent = t; }
+function alertMsg(t){ for(const id of ['j-msg','t-msg']){ const m = $(id); m.className = 'msg err'; m.textContent = t; } $('d-when').textContent = t; }
 }
 </script>
 </body>
