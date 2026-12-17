@@ -178,6 +178,24 @@ dialog.wide{width:min(94vw,780px);max-height:92vh}
 /* jobs */
 .jform{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr 1fr auto;gap:10px;align-items:end}
 @media(max-width:1100px){.jform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.jform label:first-child{grid-column:1/-1}}
+.jg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.jg .w2{grid-column:span 2}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;align-self:end;min-height:40px}
+.chk input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--bad)}
+@media(max-width:1100px){.jg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.jg{grid-template-columns:minmax(0,1fr)}.jg .w2{grid-column:auto}}
+.urg{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--bad);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.amt{text-align:right;font-weight:700;white-space:nowrap}.amt.in{color:var(--ok)}.amt.out{color:var(--bad)}
+.kind{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}.kind.in{background:var(--ok0);color:#047857}.kind.out{background:var(--bad0);color:#b91c1c}
+.mrow{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:12px;font-size:12.5px}
+.mrow > span{font-weight:700;color:var(--ink2)}
+.mbars{display:grid;gap:4px}
+.mbars div{display:flex;align-items:center;gap:8px}
+.mbars i{display:block;height:9px;border-radius:999px;min-width:2px}
+.mbars small{color:var(--mute);white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--mute);margin-bottom:12px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kpi.pos b{color:var(--ok)}.kpi.neg b{color:var(--bad)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -209,6 +227,7 @@ dialog.wide{width:min(94vw,780px);max-height:92vh}
    <button data-tab="leads"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Leads<em id="c-new" hidden></em></button>
    <button data-tab="tutors"><svg class="i" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>Tutors<em class="w" id="c-pend" hidden></em></button>
    <button data-tab="jobs"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Tuition jobs</button>
+   <button data-tab="fin"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Revenue &amp; profit</button>
   </nav>
   <div class="sfoot">
    <div class="who" id="who"></div>
@@ -262,24 +281,71 @@ dialog.wide{width:min(94vw,780px);max-height:92vh}
    </section>
 
    <section id="t-jobs" hidden>
-    <form class="card pad jform" id="jf" novalidate>
-     <label>Requirement<input id="j-title" maxlength="120" placeholder="Class 10 · CBSE · Maths & Science" required></label>
-     <label>Location<input id="j-loc" maxlength="120" placeholder="Locality, city or Online"></label>
-     <label>Budget<input id="j-bud" maxlength="60" placeholder="₹4,000 / month"></label>
-     <label>Tutor gender<select id="j-gen"><option>Any</option><option>Male</option><option>Female</option></select></label>
-     <label>Mode<select id="j-mode"><option>Home</option><option>Online</option><option>Home &amp; Online</option></select></label>
-     <button class="btn p" type="submit">+ Add job</button>
+    <form class="card" id="jf" novalidate>
+     <h3>Post a tuition job</h3>
+     <div class="pad">
+      <div class="jg">
+       <label class="w2">Requirement (class &amp; board)<input id="j-title" maxlength="120" placeholder="UKG (CBSE)" required></label>
+       <label>Tutor gender<select id="j-gen"><option>Any</option><option>Female</option><option>Male</option></select></label>
+       <label>Mode<select id="j-mode"><option>Home</option><option>Online</option><option>Home &amp; Online</option></select></label>
+       <label>Area<input id="j-loc" maxlength="120" placeholder="Alambagh"></label>
+       <label class="w2">Address<input id="j-addr" maxlength="200" placeholder="Near Gurukul India Education Centre"></label>
+       <label>Fees<input id="j-bud" maxlength="60" placeholder="₹2,500 per month"></label>
+       <label>Subjects<input id="j-subj" maxlength="120" placeholder="All subjects"></label>
+       <label>Classes<input id="j-days" maxlength="60" placeholder="6 days a week"></label>
+       <label>Timing<input id="j-time" maxlength="60" placeholder="After 4 PM"></label>
+       <label>Contact name<input id="j-cname" maxlength="60" placeholder="Tutor Veda"></label>
+       <label class="w2">Google Maps link (optional)<input id="j-map" type="url" maxlength="400" placeholder="https://maps.app.goo.gl/..."></label>
+       <label>Contact number<input id="j-cphone" type="tel" inputmode="numeric" maxlength="10" placeholder="8881502560"></label>
+       <label class="chk"><input type="checkbox" id="j-urgent"> Urgent requirement</label>
+      </div>
+      <div class="abar" style="margin-top:14px"><button class="btn p" type="submit">+ Post job</button><span style="color:var(--mute);font-size:13px;align-self:center">After posting, use “WhatsApp post” to copy a ready message for your community.</span></div>
+     </div>
     </form>
     <div class="card" style="margin-top:18px">
      <div class="scroll"><table class="stack">
-      <thead><tr><th>Job ID</th><th>Requirement</th><th>Location</th><th>Budget</th><th>Tutor / mode</th><th>Status</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Job ID</th><th>Requirement</th><th>Area</th><th>Fees</th><th>Status</th><th>Actions</th></tr></thead>
       <tbody id="jbody"></tbody>
      </table></div>
+    </div>
+   </section>
+   <section id="t-fin" hidden>
+    <div class="kpis" id="fkpis"></div>
+    <div class="two" style="margin-top:18px">
+     <form class="card" id="ffin" novalidate>
+      <h3>Add an entry</h3>
+      <div class="pad" style="display:grid;gap:12px">
+       <div class="seg" role="group" aria-label="Entry type" id="fkind" style="justify-self:start"><button type="button" data-k="income" aria-pressed="true">+ Income</button><button type="button" data-k="expense" aria-pressed="false">− Expense</button></div>
+       <div class="eg">
+        <label>Amount (₹)<input id="f-amt" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 2500"></label>
+        <label>Date<input id="f-date" type="date"></label>
+        <label class="full">Category<select id="f-cat"></select></label>
+        <label class="full">Note (optional)<input id="f-note" maxlength="300" placeholder="e.g. Commission for job TV105, Riya Sharma"></label>
+       </div>
+       <div><button class="btn p" type="submit">Save entry</button></div>
+      </div>
+     </form>
+     <div class="card"><h3>Last 6 months</h3><div class="pad" id="fchart"></div></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+     <div class="tools"><select id="fmonth" aria-label="Month"></select><select id="fk" aria-label="Type"><option value="">Income &amp; expenses</option><option value="income">Income only</option><option value="expense">Expenses only</option></select><span id="fsum" style="margin-left:auto;font-weight:600;color:var(--ink2);font-size:13.5px"></span></div>
+     <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Note</th><th style="text-align:right">Amount</th><th></th></tr></thead><tbody id="fbody"></tbody></table></div>
     </div>
    </section>
   </div>
  </div>
 </div>
+
+<!-- whatsapp post dialog -->
+<dialog class="modal wide" id="pdlg">
+ <div class="mhead" id="p-title">WhatsApp post</div>
+ <div class="mbody">
+  <textarea id="p-text" style="min-height:min(52vh,420px);font-size:14px;line-height:1.55"></textarea>
+  <p style="color:var(--mute);font-size:12.5px;margin:0">Copy this and paste it in your WhatsApp community or group. Words between *stars* appear in bold on WhatsApp. You can edit the text before copying.</p>
+  <div class="msg" id="p-msg" role="status"></div>
+ </div>
+ <div class="mfoot"><button class="btn s" type="button" id="p-close">Close</button><a class="btn wa" id="p-share" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn p" type="button" id="p-copy">📋 Copy post</button></div>
+</dialog>
 
 <!-- tutor detail drawer -->
 <dialog class="drawer" id="drawer" aria-labelledby="dr-name">
@@ -351,12 +417,20 @@ const ICON = {
  job:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
  doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
  id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.5 1.7-2 3-2s2.4.5 3 2M14 10h4M14 13h3"/>',
- warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/>'
+ warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/>',
+ rev:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+ exp:'<path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/>',
+ profit:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'
 };
+const SITE = 'https://tutorveda.in';
+const inr = n => '₹' + Number(n||0).toLocaleString('en-IN', {maximumFractionDigits: 2});
+const CATS = { income:['Commission from parent','Registration fee from tutor','Parent fee received','Other income'], expense:['Tutor payout','Ads & marketing','Salary','Office & rent','Software & tools','Other expense'] };
+const todayStr = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const monthName = k => new Date(k+'-01T00:00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'});
 const svg = k => `<svg class="i" viewBox="0 0 24 24">${ICON[k]}</svg>`;
 const photoUrl = p => db.storage.from(PHOTO_BUCKET).getPublicUrl(p).data.publicUrl;
 const avatar = t => t.photo_path ? `<img class="av" src="${esc(photoUrl(t.photo_path))}" alt="">` : `<span class="av">${esc(((t.full_name||'?').trim()[0]||'?').toUpperCase())}</span>`;
-let LEADS = [], TUTORS = [], JOBS = [], user = null, started = false, tfilter = 'pending', openId = null;
+let FIN = [], fkind = 'income', LEADS = [], TUTORS = [], JOBS = [], user = null, started = false, tfilter = 'pending', openId = null;
 
 const view = v => { $('boot').hidden = true; ['login','deny','app'].forEach(x => $('v-'+x).hidden = x!==v); };
 if(!db) $('boot').textContent = 'Could not connect. Check your internet connection and reload.';
@@ -399,11 +473,12 @@ const PAGES = {
  dash:['Dashboard','Overview of leads, tutors and jobs'],
  leads:['Leads','Parent enquiries from the demo form and tutor finder'],
  tutors:['Tutors','Review documents, approve, edit or remove tutors from the website'],
- jobs:['Tuition jobs','Open jobs appear on the website ticker and jobs section']
+ jobs:['Tuition jobs','Post jobs, share them on WhatsApp, and show them on the website'],
+ fin:['Revenue & profit','Record income and expenses to track your earnings']
 };
 function go(t){
  document.querySelectorAll('.nav button').forEach(b => { if(b.dataset.tab===t) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
- ['dash','leads','tutors','jobs'].forEach(x => $('t-'+x).hidden = x!==t);
+ ['dash','leads','tutors','jobs','fin'].forEach(x => $('t-'+x).hidden = x!==t);
  $('ptitle').textContent = PAGES[t][0]; $('psub').textContent = PAGES[t][1];
  $('csv').hidden = t!=='leads';
 }
@@ -426,17 +501,29 @@ function bind(){
  $('drawer').addEventListener('click', e=>{ if(e.target === $('drawer')) $('drawer').close(); });
  $('drawer').addEventListener('close', ()=>{ openId = null; });
  $('jbody').addEventListener('click', onJobClick);
+ $('fkind').addEventListener('click', e=>{ const b = e.target.closest('button[data-k]'); if(b) setKind(b.dataset.k); });
+ $('ffin').addEventListener('submit', addFin);
+ ['fmonth','fk'].forEach(id => $(id).addEventListener('input', renderFinTable));
+ $('fbody').addEventListener('click', onFinClick);
+ $('p-close').addEventListener('click', ()=>$('pdlg').close());
+ $('p-copy').addEventListener('click', copyPost);
+ $('p-text').addEventListener('input', ()=>{ $('p-share').href = 'https://wa.me/?text=' + encodeURIComponent($('p-text').value); });
+ setKind('income'); $('f-date').value = todayStr();
+ let saved = {}; try{ saved = JSON.parse(localStorage.getItem('tv-job-contact') || '{}'); }catch(_){}
+ $('j-cname').value = saved.name || 'Tutor Veda'; $('j-cphone').value = saved.phone || '8881502560';
 }
 
 async function loadAll(){
- const [l, t, j] = await Promise.all([
+ const [l, t, j, fx] = await Promise.all([
   db.from('leads').select('*').order('created_at',{ascending:false}).limit(2000),
   db.from('tutors').select('*').order('created_at',{ascending:false}).limit(2000),
-  db.from('jobs').select('*').order('created_at',{ascending:false}).limit(500)
+  db.from('jobs').select('*').order('created_at',{ascending:false}).limit(500),
+  db.from('transactions').select('*').order('entry_date',{ascending:false}).order('id',{ascending:false}).limit(5000)
  ]);
- LEADS = l.data || []; TUTORS = t.data || []; JOBS = j.data || [];
+ LEADS = l.data || []; TUTORS = t.data || []; JOBS = j.data || []; FIN = fx.data || [];
+ if(fx.error) flash('Revenue data could not load. Please run supabase/003_jobs_posts_and_finance.sql in Supabase. (' + fx.error.message + ')');
  if(l.error || t.error || j.error) flash('Some data failed to load: ' + (l.error||t.error||j.error).message);
- renderDash(); renderLeads(); renderTutors(); renderJobs();
+ renderDash(); renderLeads(); renderTutors(); renderJobs(); renderFin();
  if(openId) renderDrawer();
 }
 
@@ -448,7 +535,7 @@ function renderDash(){
  const pend = TUTORS.filter(t=>t.status==='pending').length, nw = cnt(l=>l.status==='new');
  const K = [
   ['New leads', nw, 'lead', true], ['Leads today', cnt(l=>new Date(l.created_at)>=today), 'day'], ['Last 7 days', cnt(l=>new Date(l.created_at)>=week), 'week'],
-  ['Converted', cnt(l=>l.status==='converted'), 'conv'], ['Tutors to review', pend, 'pend', pend>0], ['Live tutors', TUTORS.filter(t=>t.status==='approved').length, 'live'], ['Open jobs', JOBS.filter(j=>j.status==='open').length, 'job']
+  ['Converted', cnt(l=>l.status==='converted'), 'conv'], ['Revenue this month', inr(finSum('income', thisMonth())), 'rev'], ['Profit this month', inr(finSum('income', thisMonth()) - finSum('expense', thisMonth())), 'profit'], ['Tutors to review', pend, 'pend', pend>0], ['Live tutors', TUTORS.filter(t=>t.status==='approved').length, 'live'], ['Open jobs', JOBS.filter(j=>j.status==='open').length, 'job']
  ];
  $('kpis').innerHTML = K.map(k=>`<div class="kpi${k[3]?' hot':''}"><div class="ic">${svg(k[2])}</div><div><span>${k[0]}</span><b>${k[1]}</b></div></div>`).join('');
  const max = Math.max(1, ...Object.keys(LS).map(s=>cnt(l=>l.status===s)));
@@ -667,28 +754,69 @@ $('ef').addEventListener('submit', async e=>{
 });
 
 /* jobs */
+const jobCode = j => 'TV' + (100 + j.id);
+function jobPost(j){
+ const who = {Female:'👩 Female tutor', Male:'👨 Male tutor'}[j.gender] || '🧑‍🏫 Tutor';
+ const mode = j.mode==='Online' ? 'Online tuition' : j.mode==='Home & Online' ? 'Home or online tuition' : 'Home tuition';
+ const L = ['🎓 *TUTOR VEDA*'];
+ if(j.urgent) L.push('', '‼️ *URGENT REQUIREMENT* ‼️');
+ L.push('', `🆔 *Job ID:* ${jobCode(j)}`, `📌 *Requirement:* ${who} required for ${j.title}`);
+ if(j.location) L.push(`📍 *Area:* ${j.location}`);
+ if(j.address) L.push(`🏠 *Address:* ${j.address}`);
+ if(j.budget) L.push(`💰 *Fees:* ${j.budget}`);
+ if(j.subjects) L.push(`📚 *Subjects:* ${j.subjects}`);
+ if(j.days) L.push(`📅 *Classes:* ${j.days}`);
+ if(j.timing) L.push(`⏰ *Timing:* ${j.timing}`);
+ L.push(`🏡 *Mode:* ${mode}`);
+ L.push('', '👇 *Apply Now:*', `${SITE}/job.html?id=${j.id}`);
+ if(j.map_url) L.push('', '🗺️ *Location:*', j.map_url);
+ if(j.contact_phone) L.push('', `📞 *Need help? Contact ${j.contact_name || 'Tutor Veda'}:* ${j.contact_phone}`);
+ return L.join('\n');
+}
+function openPost(j){
+ $('p-title').textContent = 'WhatsApp post for job ' + jobCode(j);
+ $('p-text').value = jobPost(j); $('p-msg').textContent = '';
+ $('p-share').href = 'https://wa.me/?text=' + encodeURIComponent($('p-text').value);
+ $('pdlg').showModal();
+}
+async function copyPost(){
+ const ta = $('p-text'), m = $('p-msg');
+ try{ await navigator.clipboard.writeText(ta.value); }
+ catch(_){ ta.focus(); ta.select(); try{ document.execCommand('copy'); }catch(__){} }
+ m.className = 'msg ok'; m.textContent = 'Copied! Open WhatsApp and paste it in your community.';
+}
 function renderJobs(){
  $('jbody').innerHTML = JOBS.map(j=>`<tr data-id="${j.id}">
-  <td data-l="Job ID"><b>TV${100+j.id}</b><small>${fmt(j.created_at)}</small></td>
-  <td data-l="Requirement">${esc(j.title)}</td><td data-l="Location">${esc(j.location||'—')}</td><td data-l="Budget">${esc(j.budget||'—')}</td>
-  <td data-l="Tutor / mode">${esc(j.gender)}<small>${esc(j.mode)}</small></td>
+  <td data-l="Job ID"><b>${jobCode(j)}</b>${j.urgent?'<span class="urg">URGENT</span>':''}<small>${fmt(j.created_at)}</small></td>
+  <td data-l="Requirement">${esc(j.title)}<small>${esc(j.gender==='Any'?'Any tutor':j.gender+' tutor')} · ${esc(j.mode)}${j.subjects?' · '+esc(j.subjects):''}</small></td>
+  <td data-l="Area">${esc(j.location||'—')}<small>${esc(j.timing||'')}</small></td>
+  <td data-l="Fees">${esc(j.budget||'—')}<small>${esc(j.days||'')}</small></td>
   <td data-l="Status"><span class="pill ${j.status==='open'?'st-approved':'s-lost'}">${j.status==='open'?'Open':'Closed'}</span></td>
-  <td data-l="Actions"><div class="acts"><button class="btn s sm" data-act="toggle">${j.status==='open'?'Close':'Reopen'}</button><button class="btn r sm" data-act="del">Delete</button></div></td>
- </tr>`).join('') || '<tr><td colspan="7" class="empty">No jobs yet. Add one above.</td></tr>';
+  <td data-l="Actions"><div class="acts"><button class="btn wa sm" data-act="post">WhatsApp post</button><a class="btn s sm" href="${SITE}/job.html?id=${j.id}" target="_blank" rel="noopener">View page</a><button class="btn s sm" data-act="toggle">${j.status==='open'?'Close':'Reopen'}</button><button class="btn r sm" data-act="del">Delete</button></div></td>
+ </tr>`).join('') || '<tr><td colspan="6" class="empty">No jobs yet. Post one above.</td></tr>';
 }
 async function addJob(e){
  e.preventDefault();
- const title = $('j-title').value.trim();
- if(!title){ flash('Please enter the requirement.'); return; }
- const row = { title, location: $('j-loc').value.trim()||null, budget: $('j-bud').value.trim()||null, gender: $('j-gen').value, mode: $('j-mode').value };
+ const v = id => $(id).value.trim();
+ const title = v('j-title'), cphone = v('j-cphone').replace(/\D/g,''), map = v('j-map');
+ if(!title){ flash('Please enter the requirement, e.g. UKG (CBSE).'); return; }
+ if(cphone && !/^[6-9]\d{9}$/.test(cphone)){ flash('Contact number must be a valid 10-digit mobile number.'); return; }
+ if(map && !/^https?:\/\//i.test(map)){ flash('Google Maps link must start with https://'); return; }
+ const row = { title, location: v('j-loc')||null, address: v('j-addr')||null, budget: v('j-bud')||null, subjects: v('j-subj')||null,
+  days: v('j-days')||null, timing: v('j-time')||null, map_url: map||null, contact_name: v('j-cname')||null, contact_phone: cphone||null,
+  urgent: $('j-urgent').checked, gender: $('j-gen').value, mode: $('j-mode').value };
  const { data, error } = await db.from('jobs').insert(row).select().single();
- if(error){ flash('Could not add job: ' + error.message); return; }
- JOBS.unshift(data); $('jf').reset(); flash(`Job TV${100+data.id} added. It is now live on the website.`, 'ok');
- renderJobs(); renderDash();
+ if(error){ flash('Could not post job: ' + error.message + (/column/i.test(error.message) ? ' (run supabase/003_jobs_posts_and_finance.sql)' : '')); return; }
+ try{ localStorage.setItem('tv-job-contact', JSON.stringify({ name: row.contact_name, phone: row.contact_phone })); }catch(_){}
+ JOBS.unshift(data);
+ ['j-title','j-loc','j-addr','j-bud','j-subj','j-days','j-time','j-map'].forEach(id => $(id).value = ''); $('j-urgent').checked = false;
+ flash(`Job ${jobCode(data)} posted and live on the website.`, 'ok');
+ renderJobs(); renderDash(); openPost(data);
 }
 async function onJobClick(e){
  const b = e.target.closest('button[data-act]'); if(!b) return;
  const id = +b.closest('tr').dataset.id, j = JOBS.find(x=>x.id===id);
+ if(b.dataset.act==='post') return openPost(j);
  if(b.dataset.act==='toggle'){
   const status = j.status==='open' ? 'closed' : 'open';
   const { error } = await db.from('jobs').update({ status }).eq('id', id);
@@ -699,6 +827,73 @@ async function onJobClick(e){
   const { error } = await db.from('jobs').delete().eq('id', id);
   if(error) return flash('Could not delete: ' + error.message);
   JOBS = JOBS.filter(x=>x.id!==id); renderJobs(); renderDash();
+ }, 'Delete?');
+}
+
+/* revenue & profit */
+const thisMonth = () => todayStr().slice(0,7);
+const finSum = (kind, month) => FIN.filter(f => f.kind===kind && (!month || String(f.entry_date).slice(0,7)===month)).reduce((a,f) => a + Number(f.amount), 0);
+function setKind(k){
+ fkind = k;
+ document.querySelectorAll('#fkind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k===k));
+ $('f-cat').innerHTML = CATS[k].map(c => `<option>${esc(c)}</option>`).join('');
+}
+function renderFin(){
+ const rev = finSum('income'), exp = finSum('expense'), prof = rev - exp, m = thisMonth();
+ const mrev = finSum('income', m), mexp = finSum('expense', m), mprof = mrev - mexp;
+ const margin = rev ? Math.round(prof / rev * 100) : 0;
+ $('fkpis').innerHTML = [
+  ['Total revenue', inr(rev), 'rev', 'hot'], ['Total expenses', inr(exp), 'exp', ''], ['Net profit', inr(prof), 'profit', prof>=0?'pos':'neg'],
+  ['This month: revenue', inr(mrev), 'day', ''], ['This month: profit', inr(mprof), 'week', mprof>=0?'pos':'neg'], ['Profit margin', margin + '%', 'conv', '']
+ ].map(k=>`<div class="kpi ${k[3]}"><div class="ic">${svg(k[2])}</div><div><span>${k[0]}</span><b>${k[1]}</b></div></div>`).join('');
+ // last 6 months
+ const months = []; const d = new Date(); d.setDate(1);
+ for(let i=5;i>=0;i--){ const x = new Date(d.getFullYear(), d.getMonth()-i, 1); months.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')); }
+ const rows = months.map(k => [k, finSum('income',k), finSum('expense',k)]);
+ const max = Math.max(1, ...rows.flatMap(r => [r[1], r[2]]));
+ $('fchart').innerHTML = '<div class="legend"><span><b style="background:#10b981"></b>Revenue</span><span><b style="background:#f87171"></b>Expenses</span></div>' +
+  rows.map(r => `<div class="mrow"><span>${monthName(r[0])}</span><div class="mbars"><div><i style="width:${r[1]/max*100}%;background:#10b981"></i><small>${inr(r[1])}</small></div><div><i style="width:${r[2]/max*100}%;background:#f87171"></i><small>${inr(r[2])}</small></div></div></div>`).join('');
+ // month filter
+ const keys = [...new Set([m, ...FIN.map(f => String(f.entry_date).slice(0,7))])].sort().reverse();
+ const cur = $('fmonth').value;
+ $('fmonth').innerHTML = '<option value="">All time</option>' + keys.map(k => `<option value="${k}">${monthName(k)}</option>`).join('');
+ $('fmonth').value = keys.includes(cur) || cur==='' ? cur : '';
+ renderFinTable();
+}
+function renderFinTable(){
+ const mo = $('fmonth').value, k = $('fk').value;
+ const F = FIN.filter(f => (!mo || String(f.entry_date).slice(0,7)===mo) && (!k || f.kind===k));
+ const inc = F.filter(f=>f.kind==='income').reduce((a,f)=>a+Number(f.amount),0), out = F.filter(f=>f.kind==='expense').reduce((a,f)=>a+Number(f.amount),0);
+ $('fsum').textContent = `Revenue ${inr(inc)} · Expenses ${inr(out)} · Profit ${inr(inc-out)}`;
+ $('fbody').innerHTML = F.map(f=>`<tr data-id="${f.id}">
+  <td data-l="Date">${new Date(f.entry_date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</td>
+  <td data-l="Type"><span class="kind ${f.kind==='income'?'in':'out'}">${f.kind==='income'?'Income':'Expense'}</span></td>
+  <td data-l="Category">${esc(f.category)}</td>
+  <td data-l="Note">${esc(f.note||'—')}</td>
+  <td data-l="Amount" class="amt ${f.kind==='income'?'in':'out'}">${f.kind==='income'?'+':'−'} ${inr(f.amount)}</td>
+  <td><button class="btn r sm" data-act="del">Delete</button></td>
+ </tr>`).join('') || `<tr><td colspan="6" class="empty">${FIN.length ? 'No entries for this filter.' : 'No entries yet. Add your first income or expense above.'}</td></tr>`;
+}
+async function addFin(e){
+ e.preventDefault();
+ const amount = Number($('f-amt').value), date = $('f-date').value;
+ if(!(amount > 0)){ flash('Please enter an amount greater than 0.'); return; }
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ flash('Please choose a date.'); return; }
+ const row = { kind: fkind, amount: Math.round(amount*100)/100, entry_date: date, category: $('f-cat').value, note: $('f-note').value.trim() || null };
+ const { data, error } = await db.from('transactions').insert(row).select().single();
+ if(error){ flash('Could not save: ' + error.message + (/relation|does not exist/i.test(error.message) ? ' (run supabase/003_jobs_posts_and_finance.sql)' : '')); return; }
+ FIN.unshift(data); FIN.sort((a,b) => String(b.entry_date).localeCompare(String(a.entry_date)) || b.id - a.id);
+ $('f-amt').value = ''; $('f-note').value = '';
+ flash(`${fkind==='income'?'Income':'Expense'} of ${inr(data.amount)} saved.`, 'ok');
+ renderFin(); renderDash();
+}
+function onFinClick(e){
+ const b = e.target.closest('button[data-act=del]'); if(!b) return;
+ const id = +b.closest('tr').dataset.id;
+ confirm2(b, async ()=>{
+  const { error } = await db.from('transactions').delete().eq('id', id);
+  if(error) return flash('Could not delete: ' + error.message);
+  FIN = FIN.filter(f => f.id!==id); renderFin(); renderDash();
  }, 'Delete?');
 }
 

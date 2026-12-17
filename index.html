@@ -546,10 +546,10 @@ async function loadJobs(){
  if(!db) return;
  const { data, error } = await db.from('jobs').select('id,title,location,budget,gender,mode').eq('status','open').order('created_at',{ascending:false}).limit(12);
  if(error || !data || !data.length) return;
- const J = data.map(j=>({code:'TV'+(100+j.id), title:esc(j.title), loc:esc(j.location||'—'), budget:esc(j.budget||'Negotiable'), gender:esc(j.gender), mode:esc(j.mode), raw:j.title}));
- $('tick').innerHTML = [...J,...J].map(j=>`<a href="#jobs"><em>NEW</em>${j.title} · ${j.loc}</a>`).join('');
+ const J = data.map(j=>({id:j.id, code:'TV'+(100+j.id), title:esc(j.title), loc:esc(j.location||'—'), budget:esc(j.budget||'Negotiable'), gender:esc(j.gender), mode:esc(j.mode), raw:j.title}));
+ $('tick').innerHTML = [...J,...J].map(j=>`<a href="job.html?id=${j.id}"><em>NEW</em>${j.title} · ${j.loc}</a>`).join('');
  $('ticker').hidden = false;
- $('car').innerHTML = J.map(j=>`<div class="job"><div class="top"><span>Job ID: ${j.code}</span><span class="st">Open</span></div><h3>${j.title}</h3><ul><li>📍 <b>${j.loc}</b></li><li>💰 Budget: <b>${j.budget}</b></li><li>👤 Tutor: <b>${j.gender}</b> · Mode: <b>${j.mode}</b></li></ul><a class="btn wa" href="${waUrl(`Hello Tutor Veda, I want to apply for tuition job ${j.code} (${j.raw}).`)}">Apply on WhatsApp</a></div>`).join('');
+ $('car').innerHTML = J.map(j=>`<div class="job"><div class="top"><span>Job ID: ${j.code}</span><span class="st">Open</span></div><h3>${j.title}</h3><ul><li>📍 <b>${j.loc}</b></li><li>💰 Budget: <b>${j.budget}</b></li><li>👤 Tutor: <b>${j.gender}</b> · Mode: <b>${j.mode}</b></li></ul><a href="job.html?id=${j.id}" style="font-weight:800;color:var(--b5);text-decoration:none;font-size:14px">View full details →</a><a class="btn wa" href="${waUrl(`Hello Tutor Veda, I want to apply for tuition job ${j.code} (${j.raw}).`)}">Apply on WhatsApp</a></div>`).join('');
 }
 loadJobs().catch(()=>{});
 const car = $('car'), step = () => car.firstElementChild ? car.firstElementChild.offsetWidth + 18 : 300;
