@@ -163,6 +163,7 @@ input:focus,select:focus{outline:none;border-color:var(--b5);background:#fff;box
 .jr .art{position:relative;height:220px;overflow:hidden;background:var(--b0)}
 .jr .art img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 .jr:hover .art img{transform:scale(1.06)}
+.jr:nth-child(2) .art img{object-position:right center}
 .jr .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,22,40,0) 45%,rgba(10,22,40,.55) 100%)}
 .jr .art .tag{position:absolute;z-index:1;left:18px;bottom:14px;color:#fff;font:700 13px "Plus Jakarta Sans",sans-serif;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);padding:4px 12px;border-radius:999px}
 .jr .bd{position:relative}
@@ -566,9 +567,9 @@ const FEATS = [
 $('feats').innerHTML = FEATS.map(f=>`<div class="card">${ic(f[2])}<h3>${f[0]}</h3><p>${f[1]}</p></div>`).join('');
 
 const JOURNEY = [
- ['For parents','Find a verified home or online tutor for your child, with a free demo first.','Hire a tutor →','#demo','linear-gradient(135deg,#1546a0,#0ea5e9)','images/parents.jpg','Parents helping their daughter with schoolwork at home','Home & online tuition','<circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 20c0-2 .8-3.7 2-4.6 2.3.3 4 2.3 4 4.6"/>'],
- ['For tutors','Get regular tuition requirements near you or online, on your schedule.','Join as tutor →','join','linear-gradient(135deg,#f97316,#fbbf24)','images/tutors.jpg','A tutor reading a textbook in a library','Free registration','<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>'],
- ['For institutes','Need qualified faculty for your school, coaching or academy? We can help.','Partner with us →','inst','linear-gradient(135deg,#0f2044,#1a56c4)','images/institutes.jpg','Students attentively listening in a coaching classroom','Schools & coaching centres','<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-5h6v5"/><path d="M10 11h4"/>']
+ ['For parents','Find a verified home or online tutor for your child, with a free demo first.','Hire a tutor →','#demo','linear-gradient(135deg,#1546a0,#0ea5e9)','images/parents.jpg?v=2','Smiling parents helping their daughter study at home','Home & online tuition','<circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 20c0-2 .8-3.7 2-4.6 2.3.3 4 2.3 4 4.6"/>'],
+ ['For tutors','Get regular tuition requirements near you or online, on your schedule.','Join as tutor →','join','linear-gradient(135deg,#f97316,#fbbf24)','images/tutors.jpg?v=2','A smiling tutor with headphones teaching an online class','Free registration','<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>'],
+ ['For institutes','Need qualified faculty for your school, coaching or academy? We can help.','Partner with us →','inst','linear-gradient(135deg,#0f2044,#1a56c4)','images/institutes.jpg?v=2','A teacher presenting to students in a modern classroom','Schools & coaching centres','<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-5h6v5"/><path d="M10 11h4"/>']
 ];
 $('journey').innerHTML = JOURNEY.map(j=>{
  const href = j[3]==='join' ? 'tutor.html' : j[3]==='inst' ? waUrl('Hello Tutor Veda, we are an institute looking for faculty.') : j[3];
