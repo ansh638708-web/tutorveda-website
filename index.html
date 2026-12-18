@@ -253,6 +253,9 @@ input:focus,select:focus{outline:none;border-color:var(--b5);background:#fff;box
 .board{display:flex;gap:16px;align-items:flex-start}
 .blogo{flex:none;width:68px;height:68px;border-radius:18px;display:grid;place-items:center;font:800 15px Sora,sans-serif;color:#fff;background:var(--grad);text-align:center}
 .card:nth-child(2n) .blogo{background:linear-gradient(135deg,#f97316,#fbbf24)}
+.blogo.img{width:84px;height:84px;background:#fff!important;border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 4px 14px rgba(15,32,68,.06)}
+.blogo.img img{width:100%;height:100%;object-fit:contain}
+.bnote{text-align:center;color:var(--mute);font-size:13px;margin-top:22px}
 .st2{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#fff7ed;color:var(--or2)}
 
 /* subjects */
@@ -459,6 +462,7 @@ footer .logo b{color:#fff}footer .logo small{color:#94a3b8}
 <section class="sec"><div class="wrap">
  <div class="sh"><span class="pill">Curriculum</span><h2>Boards <span class="gt">we cover</span></h2><p>Tutors who know your school's syllabus, textbooks and exam pattern.</p></div>
  <div class="grid g3" id="boards"></div>
+ <p class="bnote">Board names and logos belong to their respective organisations and are shown only to indicate the syllabus our tutors teach. Tutor Veda is not affiliated with these boards.</p>
 </div></section>
 
 <section class="sec alt" id="subjects"><div class="wrap">
@@ -611,14 +615,14 @@ const CG = [
 $('cls').innerHTML = CG.map(g=>`<h3 class="cgh">${g[0]}</h3><div class="tiles">${g[1].map(t=>`<a class="tile${/^(9|10|11|12)$/.test(t[0])?' bd':''}" href="#demo"><div class="num">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span></a>`).join('')}</div>`).join('');
 
 const BRD = [
- ['CBSE','CBSE','Central Board of Secondary Education','Most popular'],
- ['ICSE','ICSE / ISC','Council for the Indian School Certificate Exams','Available'],
- ['STATE','State Boards','Hindi & English medium state syllabus','Hindi medium'],
- ['IB','IB','International Baccalaureate (PYP, MYP, DP)','International'],
- ['IGCSE','IGCSE','Cambridge International curriculum','Cambridge'],
- ['NIOS','NIOS','National Institute of Open Schooling','Open board']
+ ['cbse','CBSE','Central Board of Secondary Education','Most popular'],
+ ['cisce','ICSE / ISC','Council for the Indian School Certificate Examinations','Available'],
+ ['up-board','UP Board &amp; State Boards','UP Board (UPMSP) and other state boards, Hindi and English medium','Hindi medium'],
+ ['ib','IB','International Baccalaureate (PYP, MYP, DP)','International'],
+ ['igcse','IGCSE','Cambridge International curriculum','Cambridge'],
+ ['nios','NIOS','National Institute of Open Schooling','Open board']
 ];
-$('boards').innerHTML = BRD.map(b=>`<div class="card board"><div class="blogo">${b[0]}</div><div><h3>${b[1]}</h3><p>${b[2]}</p><span class="st2">${b[3]}</span></div></div>`).join('');
+$('boards').innerHTML = BRD.map(b=>`<div class="card board"><div class="blogo img"><img src="images/boards/${b[0]}.png" alt="${b[1]} logo" width="240" height="240" loading="lazy"></div><div><h3>${b[1]}</h3><p>${b[2]}</p><span class="st2">${b[3]}</span></div></div>`).join('');
 
 const SUBS = [
  ['Mathematics','Algebra, geometry, trigonometry, calculus','<path d="M4 4h16v16H4z"/><path d="M8 8h3M9.5 6.5v3M13 9h3M8 15l3 3M11 15l-3 3M13 15h3M13 17h3"/>'],
