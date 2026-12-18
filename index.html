@@ -425,7 +425,9 @@ footer .logo b{color:#fff}footer .logo small{color:#94a3b8}
 
 <section class="sec alt" id="tutors"><div class="wrap">
  <div class="sh"><span class="pill">Our experts</span><h2>Meet our <span class="gt">top tutors</span></h2><p>Qualified and verified tutors who teach at home and online.</p></div>
+ <p class="sample" id="tcount" hidden style="margin:0 0 18px"></p>
  <div class="grid g3" id="tlist"><div class="empty"><b>Our verified tutor list is being updated</b>Book a free demo and we will match the right tutor for your child.</div></div>
+ <div class="center" id="tmore-wrap" hidden><button class="btn w" type="button" id="tmore">Show more tutors</button></div>
  <div class="center"><a class="btn b" href="#demo">Find a tutor for my child</a></div>
 </div></section>
 
@@ -591,17 +593,36 @@ const POP = ['Maths tutor','Class 10 tutor','Physics tutor','CBSE home tutor','E
 $('tags').innerHTML += POP.map(p=>`<a href="${waUrl(`Hello Tutor Veda, I am looking for a ${p}.`)}">${p}</a>`).join('');
 
 /* approved tutors from the database (first name + initial only) */
+/* all approved tutors, most experienced first, 9 at a time */
+const T_PAGE = 9; let tShown = 0, tTotal = 0;
+const tutorCard = t => {
+ const parts = String(t.full_name||'Tutor').trim().split(/\s+/);
+ const nm = parts[0] + (parts[1] ? ' ' + parts[1][0] + '.' : '');
+ const photo = t.photo_path ? esc(db.storage.from('tutor-photos').getPublicUrl(t.photo_path).data.publicUrl) : '';
+ const subs = (t.subjects||[]);
+ const fee = t.fee ? '₹'+Number(t.fee).toLocaleString('en-IN') : 'On request';
+ return `<div class="tutor"><div class="tt"><div class="av">${photo ? `<img src="${photo}" alt="Photo of ${esc(nm)}" loading="lazy">` : esc(nm[0].toUpperCase())}</div><div><h3>${esc(nm)}</h3><span class="ver">✔ Verified expert</span></div></div>${t.about ? `<p class="tbio">${esc(t.about)}</p>` : ''}<div class="chips">${subs.map(c=>`<span>${esc(c)}</span>`).join('')}</div><div class="meta"><span>🎓 <b>${esc(t.qualification||'')}</b></span><span>⏳ <b>${t.experience ?? 0} yrs</b> exp.</span><span>🏠 <b>${esc(t.mode||'Home')}</b></span><span>📚 <b>${esc(t.classes||'—')}</b></span></div><div class="fee"><span>Starting fee</span><b>${fee}<small style="font-size:13px;color:var(--mute)"> /month</small></b></div><a class="btn b" href="${esc(waUrl(`Hello Tutor Veda, I'd like a free demo with ${nm} (${subs.join(', ')}).`))}">Book free demo</a></div>`;
+};
 async function loadTutors(){
  if(!db) return;
- const { data, error } = await db.from('public_tutors').select('*').order('experience',{ascending:false}).limit(9);
- if(error || !data || !data.length) return;
- const T = data.map(t=>{
-  const parts = String(t.full_name||'Tutor').trim().split(/\s+/);
-  const nm = parts[0] + (parts[1] ? ' ' + parts[1][0] + '.' : '');
-  return [esc(nm[0].toUpperCase()), esc(nm), (t.subjects||[]).map(esc), esc(t.qualification||''), (t.experience??0)+' yrs', esc(t.mode||'Home'), esc(t.classes||'—'), t.fee ? '₹'+Number(t.fee).toLocaleString('en-IN') : 'On request', nm, (t.subjects||[]).join(', '), t.photo_path ? esc(db.storage.from('tutor-photos').getPublicUrl(t.photo_path).data.publicUrl) : '', esc(t.about||'')];
- });
- $('tlist').innerHTML = T.map(t=>`<div class="tutor"><div class="tt"><div class="av">${t[10] ? `<img src="${t[10]}" alt="Photo of ${t[1]}" loading="lazy">` : t[0]}</div><div><h3>${t[1]}</h3><span class="ver">✔ Verified expert</span></div></div>${t[11] ? `<p class="tbio">${t[11]}</p>` : ''}<div class="chips">${t[2].map(c=>`<span>${c}</span>`).join('')}</div><div class="meta"><span>🎓 <b>${t[3]}</b></span><span>⏳ <b>${t[4]}</b> exp.</span><span>🏠 <b>${t[5]}</b></span><span>📚 <b>${t[6]}</b></span></div><div class="fee"><span>Starting fee</span><b>${t[7]}<small style="font-size:13px;color:var(--mute)"> /month</small></b></div><a class="btn b" href="${esc(waUrl(`Hello Tutor Veda, I'd like a free demo with ${t[8]} (${t[9]}).`))}">Book free demo</a></div>`).join('');
+ const btn = $('tmore');
+ btn.disabled = true; btn.textContent = 'Loading…';
+ const { data, error, count } = await db.from('public_tutors').select('*', { count: 'exact' })
+  .order('experience', { ascending: false, nullsFirst: false })
+  .order('full_name', { ascending: true })
+  .range(tShown, tShown + T_PAGE - 1);
+ btn.disabled = false; btn.textContent = 'Show more tutors';
+ if(error || !data) return;
+ if(typeof count === 'number') tTotal = count;
+ if(!data.length && tShown === 0) return;
+ const html = data.map(tutorCard).join('');
+ if(tShown === 0) $('tlist').innerHTML = html; else $('tlist').insertAdjacentHTML('beforeend', html);
+ tShown += data.length;
+ $('tcount').textContent = tTotal > T_PAGE ? `Showing ${tShown} of ${tTotal} verified tutors, most experienced first` : `${tTotal} verified tutor${tTotal === 1 ? '' : 's'}, most experienced first`;
+ $('tcount').hidden = false;
+ $('tmore-wrap').hidden = tShown >= tTotal;
 }
+$('tmore').addEventListener('click', ()=> loadTutors().catch(()=>{}));
 loadTutors().catch(()=>{});
 
 const STEPS = [
