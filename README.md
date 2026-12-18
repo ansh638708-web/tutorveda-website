@@ -20,10 +20,4 @@ Open the folder with any static server, e.g. `npx serve .`, then visit `/`, `/tu
 
 `images/boards/*.png`: logos of CBSE, CISCE, UP Board (UPMSP), IB, Cambridge IGCSE and NIOS, supplied by the owner. They belong to those organisations and are shown only to indicate the syllabus taught.
 
-Subject photos (`images/subjects/`), free under the [Unsplash License](https://unsplash.com/license):
-- mathematics.jpg: Vitaly Gariev, https://unsplash.com/photos/0uKaXrG9zaQ
-- physics.jpg: engin akyurt, https://unsplash.com/photos/KUeJcc4YUug
-- chemistry.jpg: Alex Kondratiev, https://unsplash.com/photos/yS3XM9qx3hQ
-- biology.jpg: Logan Gutierrez, https://unsplash.com/photos/Rl9bIWKCVF0
-- english.jpg: Thorium, https://unsplash.com/photos/CfhVOs87bmk
-- hindi.jpg: Rohan Solankurkar, https://unsplash.com/photos/0Sx2cziJnRM
+Subject illustrations (`images/subjects/`) are AI-generated images supplied by the owner.

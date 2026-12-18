@@ -260,10 +260,9 @@ input:focus,select:focus{outline:none;border-color:var(--b5);background:#fff;box
 
 /* subjects */
 .subj{display:flex;flex-direction:column;padding:0;overflow:hidden}
-.subj .simg{position:relative;height:170px;overflow:hidden;background:var(--b0)}
+.subj .simg{position:relative;aspect-ratio:3/2;overflow:hidden;background:#fff;border-bottom:1px solid var(--line)}
 .subj .simg img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
-.subj:hover .simg img{transform:scale(1.06)}
-.subj .simg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,22,40,0) 55%,rgba(10,22,40,.35))}
+.subj:hover .simg img{transform:scale(1.04)}
 .subj .sbody{position:relative;padding:30px 22px 22px;display:flex;flex-direction:column;flex:1}
 .subj .sbody .ico{position:absolute;top:-28px;left:22px;margin:0;width:54px;height:54px;border:3px solid #fff;box-shadow:0 8px 20px rgba(15,32,68,.15);background:#fff}
 .subj a{margin-top:auto;padding-top:14px;font-weight:800;color:var(--b5);text-decoration:none}
@@ -638,7 +637,7 @@ const SUBS = [
  ['English','Grammar, literature, writing, spoken English','<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/>'],
  ['Hindi','Vyakaran, sahitya, nibandh lekhan','<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>']
 ];
-$('subs').innerHTML = SUBS.map(s=>`<div class="card subj"><div class="simg"><img src="images/subjects/${s[0].toLowerCase()}.jpg" alt="${s[0]}" width="800" height="500" loading="lazy"></div><div class="sbody">${ic(s[2])}<h3>${s[0]}</h3><p>${s[1]}</p><a href="#demo" data-sub="${s[0]}">View ${s[0]} tutors →</a></div></div>`).join('');
+$('subs').innerHTML = SUBS.map(s=>`<div class="card subj"><div class="simg"><img src="images/subjects/${s[0].toLowerCase()}.jpg?v=2" alt="${s[0]} illustration" width="1200" height="800" loading="lazy"></div><div class="sbody">${ic(s[2])}<h3>${s[0]}</h3><p>${s[1]}</p><a href="#demo" data-sub="${s[0]}">View ${s[0]} tutors →</a></div></div>`).join('');
 $('subs').addEventListener('click', e=>{ const a=e.target.closest('[data-sub]'); if(a) $('f-subject').value=a.dataset.sub; });
 
 const FAQS = [
