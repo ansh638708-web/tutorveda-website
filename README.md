@@ -1,4 +1,4 @@
-# Tutor Veda website + CRM
+# Tutorveda website + CRM
 
 Static site (no build step) backed by Supabase.
 
@@ -16,7 +16,7 @@ The publishable key is public by design. Never commit the Supabase secret / serv
 Open the folder with any static server, e.g. `npx serve .`, then visit `/`, `/tutor.html`, `/crm.html`.
 
 ## Photos
-`images/parents.jpg`, `images/tutors.jpg` and `images/institutes.jpg` are AI-generated illustrations supplied by the owner. They show models, not real Tutor Veda staff or students.
+`images/parents.jpg`, `images/tutors.jpg` and `images/institutes.jpg` are AI-generated illustrations supplied by the owner. They show models, not real Tutorveda staff or students.
 
 `images/boards/*.png`: logos of CBSE, CISCE, UP Board (UPMSP), IB, Cambridge IGCSE and NIOS, supplied by the owner. They belong to those organisations and are shown only to indicate the syllabus taught.
 

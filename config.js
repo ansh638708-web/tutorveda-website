@@ -1,4 +1,4 @@
-// Tutor Veda site settings.
+// Tutorveda site settings.
 // The publishable key is meant to be public; data is protected by the
 // row level security rules in supabase/schema.sql. Never put the secret key here.
 window.TV = {

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tuition job | Tutor Veda</title>
-<meta name="claude:search" content="A single tuition job posted by Tutor Veda, showing the class, area, fees, subjects, timing and mode, with buttons for tutors to apply on WhatsApp, register, or open the location. Blue and orange job detail card, like a job listing or vacancy page.">
-<meta name="description" content="Home and online tuition job from Tutor Veda. See the class, area, fees and timing, and apply on WhatsApp.">
-<meta property="og:title" content="Tuition job | Tutor Veda">
-<meta property="og:description" content="Home tuition requirement. Apply now on Tutor Veda.">
+<title>Tuition job | Tutorveda</title>
+<meta name="claude:search" content="A single tuition job posted by Tutorveda, showing the class, area, fees, subjects, timing and mode, with buttons for tutors to apply on WhatsApp, register, or open the location. Blue and orange job detail card, like a job listing or vacancy page.">
+<meta name="description" content="Home and online tuition job from Tutorveda. See the class, area, fees and timing, and apply on WhatsApp.">
+<meta property="og:title" content="Tuition job | Tutorveda">
+<meta property="og:description" content="Home tuition requirement. Apply now on Tutorveda.">
 <meta property="og:image" content="https://tutorveda.in/og.png">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,7 +50,7 @@ main{max-width:820px;margin:0 auto;padding:clamp(22px,5vw,48px) max(4vw,16px)}
 </head>
 <body>
 <header><div>
- <a class="logo" href="./"><img src="logo.png" alt="Tutor Veda logo"><b>Tutor <i>Veda</i></b></a>
+ <a class="logo" href="./"><img src="logo.png" alt="Tutorveda logo"><b>Tutor<i>veda</i></b></a>
  <a class="btn w" href="./#jobs" style="min-height:40px;padding:0 14px;font-size:14px">All jobs</a>
 </div></header>
 
@@ -68,7 +68,7 @@ main{max-width:820px;margin:0 auto;padding:clamp(22px,5vw,48px) max(4vw,16px)}
    <a class="btn w" id="j-map" target="_blank" rel="noopener" hidden>📍 Open location</a>
    <a class="btn w" id="j-call" hidden></a>
   </div>
-  <p class="note">New to Tutor Veda? Register as a tutor with your documents so our team can verify you and share more jobs like this.</p>
+  <p class="note">New to Tutorveda? Register as a tutor with your documents so our team can verify you and share more jobs like this.</p>
  </div>
 
  <div class="card state" id="msg">
@@ -95,7 +95,7 @@ async function load(){
  const code = 'TV' + (100 + j.id);
  const who = { Female:'Female tutor', Male:'Male tutor' }[j.gender] || 'Tutor';
  const mode = j.mode==='Online' ? 'Online tuition' : j.mode==='Home & Online' ? 'Home or online tuition' : 'Home tuition';
- document.title = `${code}: ${who} for ${j.title} | Tutor Veda`;
+ document.title = `${code}: ${who} for ${j.title} | Tutorveda`;
  $('j-id').textContent = '🆔 Job ID: ' + code;
  $('j-urg').hidden = !j.urgent;
  $('j-title').textContent = `${who} required for ${j.title}`;
@@ -107,9 +107,9 @@ async function load(){
   const w = document.createElement('div'); const s = document.createElement('span'); s.textContent = label; const b = document.createElement('b'); b.textContent = val;
   w.append(s, b); d.append(i, w); return d;
  }));
- $('j-apply').href = `https://wa.me/${WA}?text=${encodeURIComponent(`Hello Tutor Veda, I want to apply for tuition job ${code} (${who} for ${j.title}${j.location ? ', ' + j.location : ''}).`)}`;
+ $('j-apply').href = `https://wa.me/${WA}?text=${encodeURIComponent(`Hello Tutorveda, I want to apply for tuition job ${code} (${who} for ${j.title}${j.location ? ', ' + j.location : ''}).`)}`;
  if(j.map_url && /^https?:\/\//i.test(j.map_url)){ $('j-map').href = j.map_url; $('j-map').hidden = false; }
- if(j.contact_phone){ $('j-call').href = 'tel:+91' + j.contact_phone; $('j-call').textContent = `📞 Call ${j.contact_name || 'Tutor Veda'}: ${j.contact_phone}`; $('j-call').hidden = false; }
+ if(j.contact_phone){ $('j-call').href = 'tel:+91' + j.contact_phone; $('j-call').textContent = `📞 Call ${j.contact_name || 'Tutorveda'}: ${j.contact_phone}`; $('j-call').hidden = false; }
  $('msg').hidden = true; $('job').hidden = false;
 }
 load().catch(() => showMsg('Could not load this job', 'Please try again in a moment.'));
