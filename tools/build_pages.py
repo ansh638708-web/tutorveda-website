@@ -334,7 +334,7 @@ def head(title, desc, url, ld):
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
 <meta name="theme-color" content="#1546a0">
-<link rel="icon" type="image/png" href="logo.png">
+<link rel="icon" type="image/png" href="logo.png?v=2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tutorveda">
 <meta property="og:url" content="{url}">
@@ -350,7 +350,7 @@ def head(title, desc, url, ld):
 </head>
 <body>
 <header class="top"><div class="wrap">
- <a class="logo" href="index.html"><img src="logo.png" alt="Tutorveda logo" width="46" height="46"><span><b>Tutor<i>veda</i></b><small>Home tutors in Lucknow</small></span></a>
+ <a class="logo" href="index.html"><img src="logo.png?v=2" alt="Tutorveda logo" width="46" height="46"><span><b>Tutor<i>veda</i></b><small>Home tutors in Lucknow</small></span></a>
  <nav aria-label="Main">{"".join(f'<a href="{h}">{esc(t)}</a>' for h, t in NAV)}</nav>
  <a class="btn o" href="index.html#demo">Book free demo</a>
 </div></header>
