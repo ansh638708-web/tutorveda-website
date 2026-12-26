@@ -602,7 +602,7 @@ function renderTutors(){
  $('tseg').innerHTML = [['pending','Pending'],['approved','Live'],['rejected','Rejected'],['','All']].map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${tfilter===f}">${n}<small>${count(f)}</small></button>`).join('');
  const q = $('tq').value.trim().toLowerCase();
  const T = TUTORS.filter(t => (!tfilter || t.status===tfilter) && (!q || [t.full_name,t.phone,t.area,t.city,t.qualification,(t.subjects||[]).join(' ')].join(' ').toLowerCase().includes(q)));
- const docs = t => { const n = [t.photo_path, t.id_doc_path, t.qual_doc_path].filter(Boolean).length; return n===3 ? '<span class="dok"><span class="y">✓ All 3</span></span>' : `<span class="dok"><span class="n">⚠ ${n}/3</span></span>`; };
+ const docs = t => { const need = [t.photo_path, t.id_doc_path, t.qual_doc_path].concat(t.id_type==='Aadhaar card' ? [t.id_doc_back_path] : []); const n = need.filter(Boolean).length, all = need.length; return n===all ? `<span class="dok"><span class="y">✓ All ${all}</span></span>` : `<span class="dok"><span class="n">⚠ ${n}/${all}</span></span>`; };
  $('tbody').innerHTML = T.map(t=>`<tr class="click" data-id="${t.id}" tabindex="0">
   <td data-l="Tutor"><div class="person">${avatar(t)}<div><b>${esc(t.full_name)}</b><small>${esc(t.qualification||'')}${t.experience!=null?' · '+t.experience+' yrs':''}</small></div></div></td>
   <td data-l="Subjects">${esc((t.subjects||[]).slice(0,3).join(', '))}${(t.subjects||[]).length>3?` <small>+${t.subjects.length-3} more</small>`:''}</td>
@@ -641,7 +641,7 @@ function renderDrawer(){
    <div class="abar" style="margin-top:10px"><a class="btn s sm" href="tel:+91${esc(t.phone)}">Call</a><a class="btn wa sm" href="${esc(wa(t.phone,`Hello ${t.full_name}, this is Tutorveda regarding your tutor registration.`))}" target="_blank" rel="noopener">WhatsApp</a></div>
   </div>
   <div class="dsec"><h4>Verification documents</h4><div class="docs">
-   ${docRow(t.id_type || 'ID proof', 'Identity proof', t.id_doc_path, 'id')}
+   ${t.id_type==='Aadhaar card' ? docRow('Aadhaar card: front', 'Identity proof', t.id_doc_path, 'id') + docRow('Aadhaar card: back', 'Identity proof', t.id_doc_back_path, 'id') : docRow(t.id_type || 'ID proof', 'Identity proof', t.id_doc_path, 'id')}
    ${docRow('Highest qualification', 'Marksheet or degree', t.qual_doc_path, 'doc')}
    ${t.photo_path ? '' : `<div class="doc miss"><span class="ic">${svg('warn')}</span><div><b>Profile photo</b><small>Not uploaded</small></div></div>`}
   </div>${t.consent_at ? `<p style="color:var(--mute);font-size:12.5px;margin:8px 0 0">Tutor confirmed the documents on ${fmtD(t.consent_at)}.</p>` : ''}</div>
@@ -673,7 +673,7 @@ async function onDrawerClick(e){
   return;
  }
  if(act==='approve'){
-  const miss = [!t.photo_path && 'photo', !t.id_doc_path && 'ID proof', !t.qual_doc_path && 'marksheet'].filter(Boolean);
+  const miss = [!t.photo_path && 'photo', !t.id_doc_path && 'ID proof', t.id_type==='Aadhaar card' && !t.id_doc_back_path && 'Aadhaar back side', !t.qual_doc_path && 'marksheet'].filter(Boolean);
   const run = async ()=>{ b.disabled = true; if(await setTutor(id, { status:'approved', reject_reason:null })) flash(t.full_name + ' is now live on the website.', 'ok'); };
   return miss.length ? confirm2(b, run, 'Missing ' + miss.join(', ') + ' — approve anyway?') : run();
  }
@@ -686,7 +686,7 @@ async function onDrawerClick(e){
   const { error } = await db.from('tutors').delete().eq('id', id);
   if(error) return flash('Could not delete: ' + error.message);
   if(t.photo_path) await db.storage.from(PHOTO_BUCKET).remove([t.photo_path]);
-  const docs = [t.id_doc_path, t.qual_doc_path].filter(Boolean); if(docs.length) await db.storage.from(DOC_BUCKET).remove(docs);
+  const docs = [t.id_doc_path, t.id_doc_back_path, t.qual_doc_path].filter(Boolean); if(docs.length) await db.storage.from(DOC_BUCKET).remove(docs);
   TUTORS = TUTORS.filter(x=>x.id!==id); $('drawer').close(); renderTutors(); renderDash(); flash('Tutor deleted.', 'ok');
  }, 'Click again to delete permanently');
 }

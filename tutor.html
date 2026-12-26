@@ -162,8 +162,13 @@ input[type=file]::file-selector-button{font:700 14px "Plus Jakarta Sans",sans-se
     <div class="g2">
      <div class="doc">
       <label>ID proof type<select id="p-idtype"><option value="">Select</option><option>Aadhaar card</option><option>PAN card</option><option>Voter ID</option><option>Driving licence</option><option>Passport</option></select></label>
-      <label>Upload ID proof<input type="file" id="f-id" accept="image/*,application/pdf,.pdf"></label>
+      <label><span id="l-id">Upload ID proof</span><input type="file" id="f-id" accept="image/*,application/pdf,.pdf"></label>
       <div class="finfo" id="i-id"></div>
+      <div id="idback-box" hidden>
+       <label>Aadhaar card: back side<input type="file" id="f-idback" accept="image/*,application/pdf,.pdf"></label>
+       <div class="finfo" id="i-idback"></div>
+       <div class="have" id="have-idback"></div>
+      </div>
       <p class="hint">For Aadhaar, please upload a <b>masked Aadhaar</b> (only the last 4 digits visible). You can download it from the myAadhaar website.</p>
       <div class="have" id="have-id"></div>
      </div>
@@ -305,7 +310,15 @@ function fileInfo(input, info, kind){
   el.textContent = `🖼️ ${f.name} (${mb(f.size)})${f.size > 1.5*1024*1024 ? ' will be resized automatically before upload' : ' ready to upload'}`;
  });
 }
-fileInfo($('f-photo'), 'i-photo', 'photo'); fileInfo($('f-id'), 'i-id', 'doc'); fileInfo($('f-qual'), 'i-qual', 'doc');
+fileInfo($('f-photo'), 'i-photo', 'photo'); fileInfo($('f-id'), 'i-id', 'doc'); fileInfo($('f-idback'), 'i-idback', 'doc'); fileInfo($('f-qual'), 'i-qual', 'doc');
+const isAadhaar = () => $('p-idtype').value === 'Aadhaar card';
+function idUi(){
+ const a = isAadhaar();
+ $('l-id').textContent = a ? 'Aadhaar card: front side' : 'Upload ID proof';
+ $('idback-box').hidden = !a;
+ if(!a){ $('f-idback').value = ''; $('i-idback').textContent = ''; }
+}
+$('p-idtype').addEventListener('change', idUi);
 async function put(bucket, path, blob, type){
  const { error } = await db.storage.from(bucket).upload(path, blob, { contentType: type, upsert: false });
  if(error) throw new Error('Upload failed: ' + error.message);
@@ -346,7 +359,9 @@ async function loadProfile(){
  setStatus(data.status, data.reject_reason);
  if(data.photo_path){ const img = document.createElement('img'); img.alt = ''; img.src = photoUrl(data.photo_path); $('ph-prev').replaceChildren(img); }
  $('p-idtype').value = data.id_type || '';
- haveDoc($('have-id'), data.id_doc_path, data.id_type || 'ID proof');
+ haveDoc($('have-id'), data.id_doc_path, data.id_type === 'Aadhaar card' ? 'Aadhaar front side' : (data.id_type || 'ID proof'));
+ haveDoc($('have-idback'), data.id_doc_back_path, 'Aadhaar back side');
+ idUi();
  haveDoc($('have-qual'), data.qual_doc_path, 'Marksheet / degree');
  $('p-consent').checked = !!data.consent_at;
  $('p-btn').textContent = 'Save changes';
@@ -368,10 +383,11 @@ $('f-prof').addEventListener('submit', async e=>{
  if(!$('p-qual').value.trim()) return setMsg(msg, 'Please enter your qualification.');
  if(!checked('sub').length) return setMsg(msg, 'Please choose at least one subject.');
  if($('p-about').value.trim().length < 30) return setMsg(msg, 'Please write a short bio of at least 30 characters.');
- const fPhoto = $('f-photo').files[0], fId = $('f-id').files[0], fQual = $('f-qual').files[0];
+ const fPhoto = $('f-photo').files[0], fId = $('f-id').files[0], fIdBack = isAadhaar() ? $('f-idback').files[0] : null, fQual = $('f-qual').files[0];
  if(!fPhoto && !(cur && cur.photo_path)) return setMsg(msg, 'Please upload your profile photo.');
  if(!$('p-idtype').value) return setMsg(msg, 'Please choose your ID proof type.');
- if(!fId && !(cur && cur.id_doc_path)) return setMsg(msg, 'Please upload your ID proof.');
+ if(!fId && !(cur && cur.id_doc_path)) return setMsg(msg, isAadhaar() ? 'Please upload the front side of your Aadhaar card.' : 'Please upload your ID proof.');
+ if(isAadhaar() && !fIdBack && !(cur && cur.id_doc_back_path)) return setMsg(msg, 'Please upload the back side of your Aadhaar card.');
  if(!fQual && !(cur && cur.qual_doc_path)) return setMsg(msg, 'Please upload your highest qualification marksheet or degree.');
  if(!$('p-consent').checked) return setMsg(msg, 'Please tick the box to confirm your documents.');
 
@@ -380,6 +396,7 @@ $('f-prof').addEventListener('submit', async e=>{
  try{
   const ts = Date.now(), uid = user.id;
   let photo_path = cur && cur.photo_path, id_doc_path = cur && cur.id_doc_path, qual_doc_path = cur && cur.qual_doc_path;
+  let id_doc_back_path = (cur && cur.id_doc_back_path) || null;
   if(fPhoto){
    btn.textContent = 'Uploading photo…';
    const b = await shrink(fPhoto, 700, 0.86);
@@ -392,6 +409,13 @@ $('f-prof').addEventListener('submit', async e=>{
    const p = await put(DOC_BUCKET, `${uid}/id-${ts}.${d.ext}`, d.blob, d.type);
    uploaded.push([DOC_BUCKET, p]); if(id_doc_path) old.push([DOC_BUCKET, id_doc_path]); id_doc_path = p;
   }
+  if(fIdBack){
+   btn.textContent = 'Uploading Aadhaar back side…';
+   const d = await prepDoc(fIdBack);
+   const p = await put(DOC_BUCKET, `${uid}/id-back-${ts}.${d.ext}`, d.blob, d.type);
+   uploaded.push([DOC_BUCKET, p]); if(id_doc_back_path) old.push([DOC_BUCKET, id_doc_back_path]); id_doc_back_path = p;
+  }
+  if(!isAadhaar() && id_doc_back_path){ old.push([DOC_BUCKET, id_doc_back_path]); id_doc_back_path = null; }
   if(fQual){
    btn.textContent = 'Uploading marksheet…';
    const d = await prepDoc(fQual);
@@ -406,13 +430,13 @@ $('f-prof').addEventListener('submit', async e=>{
    classes: $('p-classes').value.trim() || null, mode: $('p-mode').value,
    area: $('p-area').value.trim() || null, city: $('p-city').value.trim() || null,
    fee: num('p-fee'), about: $('p-about').value.trim(),
-   photo_path, id_type: $('p-idtype').value, id_doc_path, qual_doc_path,
+   photo_path, id_type: $('p-idtype').value, id_doc_path, id_doc_back_path, qual_doc_path,
    consent_at: (cur && cur.consent_at) || new Date().toISOString()
   };
   const { error } = await db.from('tutors').upsert(row, { onConflict: 'id' });
   if(error) throw new Error('Could not save: ' + error.message);
   for(const [bk, p] of old) await db.storage.from(bk).remove([p]);
-  ['f-photo','f-id','f-qual'].forEach(id => $(id).value = '');
+  ['f-photo','f-id','f-idback','f-qual'].forEach(id => $(id).value = '');
   setMsg(msg, 'Saved! Your profile has been sent to the Tutorveda team for review.', 'ok');
   btn.textContent = 'Save changes';
   await loadProfile();
