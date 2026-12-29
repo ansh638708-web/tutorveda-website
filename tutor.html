@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
 <style>
 :root{color-scheme:light;--navy:#0a1628;--b7:#1546a0;--b5:#2563eb;--b1:#dbeafe;--b0:#eff6ff;--or:#f97316;--or2:#ea580c;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--g50:#f8fafc;--grad:linear-gradient(135deg,#1546a0,#0ea5e9)}
 *{box-sizing:border-box;min-width:0}
@@ -84,6 +85,27 @@ input[type=file]::file-selector-button{font:700 14px "Plus Jakarta Sans",sans-se
 .finfo{font-size:13.5px;font-weight:600;color:var(--b7);background:var(--b0);border-radius:10px;padding:7px 11px}
 .finfo:empty{display:none}
 .finfo.bad{color:#b91c1c;background:#fef2f2}
+.finfo.ok{color:#047857;background:#ecfdf5}
+.finfo.busy{color:#92400e;background:#fffbeb}
+.finfo button{border:0;background:none;color:var(--b5);font:700 13.5px "Plus Jakarta Sans",sans-serif;cursor:pointer;text-decoration:underline;padding:0 4px}
+.ph-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ph-btns button{border:1px solid var(--b1);background:var(--b0);color:var(--b7);border-radius:10px;padding:7px 12px;font:700 13.5px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.ph-btns button[hidden]{display:none}
+#crop{border:0;border-radius:20px;padding:0;width:min(560px,94vw);max-height:94vh;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+#crop::backdrop{background:rgba(15,23,42,.6)}
+#crop .ch{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid #e2e8f0}
+#crop .ch b{font:800 18px Sora,sans-serif;color:#0a1628}
+#crop .ch small{display:block;color:#64748b;font-size:13px;font-weight:500}
+#crop .cbox{height:min(62vh,420px);background:#0f172a}
+#crop .cbox img{display:block;max-width:100%}
+#crop .cbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:14px 18px}
+#crop .tools{display:flex;gap:6px}
+#crop .tools button{width:42px;height:42px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;font-size:18px;cursor:pointer}
+#crop .acts{display:flex;gap:8px}
+#crop .acts button{min-height:42px;padding:0 16px;border-radius:12px;font:700 14.5px "Plus Jakarta Sans",sans-serif;cursor:pointer;border:1px solid #e2e8f0;background:#fff}
+#crop .acts .go{background:linear-gradient(135deg,#1546a0,#0ea5e9);color:#fff;border:0}
+#crop .cropper-view-box,#crop .cropper-face{border-radius:50%}
+#crop .cropper-view-box{outline:2px solid #fff;outline-color:rgba(255,255,255,.9)}
 .have button{border:0;background:none;color:var(--b5);font:700 14px "Plus Jakarta Sans",sans-serif;cursor:pointer;text-decoration:underline;min-height:32px}
 .consent{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:14px;line-height:1.5}
 .consent input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--b5)}
@@ -133,8 +155,9 @@ input[type=file]::file-selector-button{font:700 14px "Plus Jakarta Sans",sans-se
     <div class="ph" id="ph-prev" aria-hidden="true">📷</div>
     <div>
      <label>Profile photo<input type="file" id="f-photo" accept="image/*"></label>
+     <div class="ph-btns"><button type="button" id="ph-adjust" hidden>✂️ Adjust / crop photo</button></div>
      <div class="finfo" id="i-photo"></div>
-     <p class="hint">A clear, recent photo of your face, of any size. We resize it automatically. It is shown on the website after approval.</p>
+     <p class="hint">Choose a clear, recent photo of your face. You can zoom, move and rotate it to fit the circle. It is shown on the website after approval.</p>
     </div>
    </div>
    <div class="g2">
@@ -188,6 +211,15 @@ input[type=file]::file-selector-button{font:700 14px "Plus Jakarta Sans",sans-se
  </section>
 </main>
 
+<dialog id="crop" aria-labelledby="crop-t">
+ <div class="ch"><div><b id="crop-t">Adjust your photo</b><small>Drag to move · pinch or use the buttons to zoom</small></div></div>
+ <div class="cbox"><img id="crop-img" alt="Photo to crop"></div>
+ <div class="cbar">
+  <div class="tools"><button type="button" id="c-zin" aria-label="Zoom in">＋</button><button type="button" id="c-zout" aria-label="Zoom out">－</button><button type="button" id="c-rot" aria-label="Rotate">⟳</button><button type="button" id="c-reset" aria-label="Reset">↺</button></div>
+  <div class="acts"><button type="button" id="c-cancel">Cancel</button><button type="button" class="go" id="c-ok">Use this photo</button></div>
+ </div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
@@ -310,13 +342,12 @@ function fileInfo(input, info, kind){
   el.textContent = `🖼️ ${f.name} (${mb(f.size)})${f.size > 1.5*1024*1024 ? ' will be resized automatically before upload' : ' ready to upload'}`;
  });
 }
-fileInfo($('f-photo'), 'i-photo', 'photo'); fileInfo($('f-id'), 'i-id', 'doc'); fileInfo($('f-idback'), 'i-idback', 'doc'); fileInfo($('f-qual'), 'i-qual', 'doc');
 const isAadhaar = () => $('p-idtype').value === 'Aadhaar card';
 function idUi(){
  const a = isAadhaar();
  $('l-id').textContent = a ? 'Aadhaar card: front side' : 'Upload ID proof';
  $('idback-box').hidden = !a;
- if(!a){ $('f-idback').value = ''; $('i-idback').textContent = ''; }
+ if(!a){ $('f-idback').value = ''; if(pending.idback){ dropPending('idback'); } $('i-idback').className = 'finfo'; $('i-idback').textContent = ''; }
 }
 $('p-idtype').addEventListener('change', idUi);
 async function put(bucket, path, blob, type){
@@ -337,12 +368,106 @@ function haveDoc(el, path, label){
  });
  el.append(b, ' · choose a new file above to replace it');
 }
+/* ---------- instant uploads: each file is uploaded as soon as it is chosen ----------
+   Paths are kept in `pending` (and sessionStorage) until the profile is saved, so a failed
+   save, a slow network or a page reload never makes the tutor upload everything again. */
+const pending = { photo:null, id:null, idback:null, qual:null };
+const SLOT = { photo:['i-photo', PHOTO_BUCKET, 'Photo'], id:['i-id', DOC_BUCKET, 'ID proof'], idback:['i-idback', DOC_BUCKET, 'Aadhaar back side'], qual:['i-qual', DOC_BUCKET, 'Marksheet / degree'] };
+const pkey = () => user ? 'tv_pending_' + user.id : '';
+const savePending = () => { try{ sessionStorage.setItem(pkey(), JSON.stringify(pending)); }catch(e){} };
+function restorePending(){
+ try{ const v = JSON.parse(sessionStorage.getItem(pkey()) || 'null'); if(v) for(const k in pending) pending[k] = v[k] || null; }catch(e){}
+ for(const k in pending) if(pending[k]) showDone(k);
+ if(pending.photo) setPreview(photoUrl(pending.photo));
+}
+async function dropPending(k){
+ const p = pending[k]; pending[k] = null; savePending();
+ if(p) await db.storage.from(SLOT[k][1]).remove([p]);
+}
+function info(k, cls, text){ const el = $(SLOT[k][0]); el.className = 'finfo ' + (cls||''); el.textContent = text; return el; }
+function showDone(k){
+ const el = info(k, 'ok', `✓ ${k === 'id' && isAadhaar() ? 'Aadhaar front side' : SLOT[k][2]} uploaded. Press “${$('p-btn').textContent}” below to submit.`);
+ if(k !== 'photo'){
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'View';
+  b.addEventListener('click', ()=>openDoc(pending[k]));
+  el.append(' ', b);
+ }
+}
+async function openDoc(path){
+ const w = window.open('', '_blank');
+ const { data, error } = await db.storage.from(DOC_BUCKET).createSignedUrl(path, 600);
+ if(error || !data){ if(w) w.close(); setMsg($('p-msg'), 'Could not open the file: ' + (error ? error.message : '')); return; }
+ if(w) w.location = data.signedUrl; else location.href = data.signedUrl;
+}
+async function uploadSlot(k, blob, ext, type){
+ const path = `${user.id}/${k === 'idback' ? 'id-back' : k}-${Date.now()}.${ext}`;
+ await put(SLOT[k][1], path, blob, type);
+ if(pending[k]) await db.storage.from(SLOT[k][1]).remove([pending[k]]);
+ pending[k] = path; savePending(); showDone(k);
+}
+function friendly(err){
+ const m = String(err && err.message || err);
+ if(/payload too large|exceeded the maximum|too large|413/i.test(m)) return 'This file is too large. Please upload a photo of the document instead, or a PDF under 5 MB.';
+ if(/failed to fetch|network|load failed/i.test(m)) return 'Upload failed because of a weak internet connection. Please choose the file again.';
+ return m;
+}
+['id','idback','qual'].forEach(k=>{
+ const input = $(k === 'id' ? 'f-id' : k === 'idback' ? 'f-idback' : 'f-qual');
+ input.addEventListener('change', async ()=>{
+  const f = input.files[0]; if(!f || !user) return;
+  info(k, 'busy', `⏳ Uploading ${f.name} (${mb(f.size)})… please wait`);
+  try{ const d = await prepDoc(f); await uploadSlot(k, d.blob, d.ext, d.type); }
+  catch(err){ info(k, 'bad', '⚠ ' + friendly(err)); }
+  finally{ input.value = ''; }
+ });
+});
+
+/* ---------- profile photo: crop, zoom and rotate before upload ---------- */
+let cropper = null, cropUrl = '';
+const setPreview = src => { const img = document.createElement('img'); img.alt = ''; img.src = src; $('ph-prev').replaceChildren(img); $('ph-adjust').hidden = false; };
+function openCrop(src){
+ const img = $('crop-img');
+ if(cropper){ cropper.destroy(); cropper = null; }
+ img.crossOrigin = /^blob:/.test(src) ? null : 'anonymous';
+ img.onload = ()=>{
+  cropper = new Cropper(img, { aspectRatio:1, viewMode:1, dragMode:'move', autoCropArea:0.9, background:false, guides:false, center:true, cropBoxMovable:true, cropBoxResizable:true, toggleDragModeOnDblclick:false });
+ };
+ img.onerror = ()=>{ $('crop').close(); info('photo', 'bad', '⚠ ' + UNREADABLE); };
+ img.src = src;
+ $('crop').showModal();
+}
 $('f-photo').addEventListener('change', ()=>{
  const f = $('f-photo').files[0]; if(!f) return;
- const img = document.createElement('img'); img.alt = '';
- img.onerror = ()=>{ $('ph-prev').textContent = '📷'; const el = $('i-photo'); el.className = 'finfo bad'; el.textContent = UNREADABLE; };
- img.src = URL.createObjectURL(f);
- $('ph-prev').replaceChildren(img);
+ if(!isImage(f)){ info('photo', 'bad', '⚠ Please choose a photo.'); $('f-photo').value = ''; return; }
+ if(f.size > MAX_RAW_IMAGE){ info('photo', 'bad', `⚠ This photo is ${mb(f.size)}. Please choose a photo smaller than 50 MB.`); $('f-photo').value = ''; return; }
+ if(cropUrl) URL.revokeObjectURL(cropUrl);
+ cropUrl = URL.createObjectURL(f);
+ openCrop(cropUrl);
+ $('f-photo').value = '';
+});
+$('ph-adjust').addEventListener('click', ()=>{
+ const src = cropUrl || (pending.photo ? photoUrl(pending.photo) : cur && cur.photo_path ? photoUrl(cur.photo_path) : '');
+ if(src) openCrop(src);
+});
+$('c-zin').addEventListener('click', ()=> cropper && cropper.zoom(0.1));
+$('c-zout').addEventListener('click', ()=> cropper && cropper.zoom(-0.1));
+$('c-rot').addEventListener('click', ()=> cropper && cropper.rotate(90));
+$('c-reset').addEventListener('click', ()=> cropper && cropper.reset());
+$('c-cancel').addEventListener('click', ()=> $('crop').close());
+$('crop').addEventListener('close', ()=>{ if(cropper){ cropper.destroy(); cropper = null; } });
+$('c-ok').addEventListener('click', async ()=>{
+ if(!cropper) return;
+ const btn = $('c-ok'); btn.disabled = true; btn.textContent = 'Saving…';
+ try{
+  const canvas = cropper.getCroppedCanvas({ width:700, height:700, fillColor:'#fff', imageSmoothingQuality:'high' });
+  if(!canvas) throw new Error(UNREADABLE);
+  const blob = await new Promise((res, rej)=> canvas.toBlob(b => b ? res(b) : rej(new Error(UNREADABLE)), 'image/jpeg', 0.88));
+  $('crop').close();
+  setPreview(URL.createObjectURL(blob));
+  info('photo', 'busy', '⏳ Uploading photo… please wait');
+  await uploadSlot('photo', blob, 'jpg', 'image/jpeg');
+ }catch(err){ info('photo', 'bad', '⚠ ' + friendly(err)); }
+ finally{ btn.disabled = false; btn.textContent = 'Use this photo'; }
 });
 const bioCount = ()=>{ const n = $('p-about').value.trim().length; $('bio-count').textContent = n < 30 ? `At least 30 characters (${n}/30). Shown on your public profile.` : `${n}/1000 characters. Shown on your public profile.`; };
 $('p-about').addEventListener('input', bioCount);
@@ -355,9 +480,9 @@ async function loadProfile(){
  const { data, error } = await db.from('tutors').select('*').eq('id', user.id).maybeSingle();
  if(error){ setMsg($('p-msg'), 'Could not load your profile: ' + error.message); return; }
  cur = data;
- if(!data){ setStatus('none'); $('p-btn').textContent = 'Submit for review'; bioCount(); return; }
+ if(!data){ setStatus('none'); $('p-btn').textContent = 'Submit for review'; bioCount(); restorePending(); return; }
  setStatus(data.status, data.reject_reason);
- if(data.photo_path){ const img = document.createElement('img'); img.alt = ''; img.src = photoUrl(data.photo_path); $('ph-prev').replaceChildren(img); }
+ if(data.photo_path) setPreview(photoUrl(data.photo_path));
  $('p-idtype').value = data.id_type || '';
  haveDoc($('have-id'), data.id_doc_path, data.id_type === 'Aadhaar card' ? 'Aadhaar front side' : (data.id_type || 'ID proof'));
  haveDoc($('have-idback'), data.id_doc_back_path, 'Aadhaar back side');
@@ -371,6 +496,7 @@ async function loadProfile(){
  $('p-fee').value = data.fee ?? ''; $('p-about').value = data.about||'';
  setChecked('sub', data.subjects); setChecked('board', data.boards);
  bioCount();
+ restorePending();
 }
 
 $('f-prof').addEventListener('submit', async e=>{
@@ -383,45 +509,24 @@ $('f-prof').addEventListener('submit', async e=>{
  if(!$('p-qual').value.trim()) return setMsg(msg, 'Please enter your qualification.');
  if(!checked('sub').length) return setMsg(msg, 'Please choose at least one subject.');
  if($('p-about').value.trim().length < 30) return setMsg(msg, 'Please write a short bio of at least 30 characters.');
- const fPhoto = $('f-photo').files[0], fId = $('f-id').files[0], fIdBack = isAadhaar() ? $('f-idback').files[0] : null, fQual = $('f-qual').files[0];
- if(!fPhoto && !(cur && cur.photo_path)) return setMsg(msg, 'Please upload your profile photo.');
+ if($('f-prof').querySelector('.finfo.busy')) return setMsg(msg, 'Please wait, a file is still uploading.');
+ if(!pending.photo && !(cur && cur.photo_path)) return setMsg(msg, 'Please upload your profile photo.');
  if(!$('p-idtype').value) return setMsg(msg, 'Please choose your ID proof type.');
- if(!fId && !(cur && cur.id_doc_path)) return setMsg(msg, isAadhaar() ? 'Please upload the front side of your Aadhaar card.' : 'Please upload your ID proof.');
- if(isAadhaar() && !fIdBack && !(cur && cur.id_doc_back_path)) return setMsg(msg, 'Please upload the back side of your Aadhaar card.');
- if(!fQual && !(cur && cur.qual_doc_path)) return setMsg(msg, 'Please upload your highest qualification marksheet or degree.');
+ if(!pending.id && !(cur && cur.id_doc_path)) return setMsg(msg, isAadhaar() ? 'Please upload the front side of your Aadhaar card.' : 'Please upload your ID proof.');
+ if(isAadhaar() && !pending.idback && !(cur && cur.id_doc_back_path)) return setMsg(msg, 'Please upload the back side of your Aadhaar card.');
+ if(!pending.qual && !(cur && cur.qual_doc_path)) return setMsg(msg, 'Please upload your highest qualification marksheet or degree.');
  if(!$('p-consent').checked) return setMsg(msg, 'Please tick the box to confirm your documents.');
 
  btn.disabled = true; const label = btn.textContent;
- const uploaded = [], old = [];
+ const old = [];
  try{
-  const ts = Date.now(), uid = user.id;
-  let photo_path = cur && cur.photo_path, id_doc_path = cur && cur.id_doc_path, qual_doc_path = cur && cur.qual_doc_path;
-  let id_doc_back_path = (cur && cur.id_doc_back_path) || null;
-  if(fPhoto){
-   btn.textContent = 'Uploading photo…';
-   const b = await shrink(fPhoto, 700, 0.86);
-   const p = await put(PHOTO_BUCKET, `${uid}/photo-${ts}.jpg`, b, 'image/jpeg');
-   uploaded.push([PHOTO_BUCKET, p]); if(photo_path) old.push([PHOTO_BUCKET, photo_path]); photo_path = p;
-  }
-  if(fId){
-   btn.textContent = 'Uploading ID proof…';
-   const d = await prepDoc(fId);
-   const p = await put(DOC_BUCKET, `${uid}/id-${ts}.${d.ext}`, d.blob, d.type);
-   uploaded.push([DOC_BUCKET, p]); if(id_doc_path) old.push([DOC_BUCKET, id_doc_path]); id_doc_path = p;
-  }
-  if(fIdBack){
-   btn.textContent = 'Uploading Aadhaar back side…';
-   const d = await prepDoc(fIdBack);
-   const p = await put(DOC_BUCKET, `${uid}/id-back-${ts}.${d.ext}`, d.blob, d.type);
-   uploaded.push([DOC_BUCKET, p]); if(id_doc_back_path) old.push([DOC_BUCKET, id_doc_back_path]); id_doc_back_path = p;
-  }
+  const uid = user.id;
+  const swap = (k, curPath, bucket) => { if(pending[k]){ if(curPath) old.push([bucket, curPath]); return pending[k]; } return curPath || null; };
+  const photo_path = swap('photo', cur && cur.photo_path, PHOTO_BUCKET);
+  const id_doc_path = swap('id', cur && cur.id_doc_path, DOC_BUCKET);
+  let id_doc_back_path = swap('idback', cur && cur.id_doc_back_path, DOC_BUCKET);
+  const qual_doc_path = swap('qual', cur && cur.qual_doc_path, DOC_BUCKET);
   if(!isAadhaar() && id_doc_back_path){ old.push([DOC_BUCKET, id_doc_back_path]); id_doc_back_path = null; }
-  if(fQual){
-   btn.textContent = 'Uploading marksheet…';
-   const d = await prepDoc(fQual);
-   const p = await put(DOC_BUCKET, `${uid}/qual-${ts}.${d.ext}`, d.blob, d.type);
-   uploaded.push([DOC_BUCKET, p]); if(qual_doc_path) old.push([DOC_BUCKET, qual_doc_path]); qual_doc_path = p;
-  }
   btn.textContent = 'Saving…';
   const row = {
    id: uid, full_name: $('p-name').value.trim(), phone, email: user.email,
@@ -436,13 +541,13 @@ $('f-prof').addEventListener('submit', async e=>{
   const { error } = await db.from('tutors').upsert(row, { onConflict: 'id' });
   if(error) throw new Error('Could not save: ' + error.message);
   for(const [bk, p] of old) await db.storage.from(bk).remove([p]);
-  ['f-photo','f-id','f-idback','f-qual'].forEach(id => $(id).value = '');
+  for(const k in pending) pending[k] = null; savePending();
+  ['i-photo','i-id','i-idback','i-qual'].forEach(id => { $(id).className = 'finfo'; $(id).textContent = ''; });
   setMsg(msg, 'Saved! Your profile has been sent to the Tutorveda team for review.', 'ok');
   btn.textContent = 'Save changes';
   await loadProfile();
  }catch(err){
-  for(const [bk, p] of uploaded) await db.storage.from(bk).remove([p]);
-  setMsg(msg, err.message || String(err));
+  setMsg(msg, friendly(err) + ' Your uploaded files are kept, so just press the button again.');
   btn.textContent = label;
  }finally{ btn.disabled = false; }
 });

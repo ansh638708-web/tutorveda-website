@@ -294,7 +294,8 @@ NAV = [("index.html", "Home"), ("about.html", "About us"), ("home-tutor-lucknow.
 LEGAL_NAME = "TUTORVEDA"
 ADDRESS = "Azeez Nagar, Madiyaon, Sitapur Road, Lucknow, Uttar Pradesh – 226021"
 STREET, POSTCODE = "Azeez Nagar, Madiyaon, Sitapur Road", "226021"
-EMAIL = "tutorveda41@gmail.com"
+EMAIL = "info@tutorveda.in"
+EMAIL2 = "tutorveda41@gmail.com"
 WA_BIZ, WA_BIZ_TXT = "918881653064", "+91 88816 53064"
 FACEBOOK = "https://www.facebook.com/share/1Hsv4mQ8JY/"  # put the Facebook page link here, e.g. "https://www.facebook.com/..."
 
@@ -366,7 +367,7 @@ def foot(wa):
   <div><h4>Tutorveda</h4><p style="margin:0 0 12px">Verified home and online tutors in Lucknow for Class 1 to 12, all boards, JEE and NEET.</p>
    <ul><li><a href="about.html">About us</a></li><li><a href="contact.html">Contact us</a></li><li><a href="tutor.html">Join as a tutor</a></li><li><a href="index.html#jobs">Tuition jobs</a></li></ul></div>
   <div><h4>Tuition in Lucknow</h4><ul>{tuition}</ul></div>
-  <div><h4>Contact</h4><ul><li><a href="tel:{PHONE1}">📞 {PHONE1_TXT}</a></li><li><a href="tel:{PHONE2}">📞 {PHONE2_TXT}</a></li><li><a href="https://wa.me/{WA}">💬 WhatsApp: {PHONE1_TXT}</a></li><li><a href="https://wa.me/{WA_BIZ}">💬 WhatsApp Business: {WA_BIZ_TXT}</a></li><li><a href="mailto:{EMAIL}">✉️ {EMAIL}</a></li><li><a href="{INSTA}">📷 Instagram</a></li>{fb}<li>📍 {esc(ADDRESS)}</li></ul></div>
+  <div><h4>Contact</h4><ul><li><a href="tel:{PHONE1}">📞 {PHONE1_TXT}</a></li><li><a href="tel:{PHONE2}">📞 {PHONE2_TXT}</a></li><li><a href="https://wa.me/{WA}">💬 WhatsApp: {PHONE1_TXT}</a></li><li><a href="https://wa.me/{WA_BIZ}">💬 WhatsApp Business: {WA_BIZ_TXT}</a></li><li><a href="mailto:{EMAIL}">✉️ {EMAIL}</a></li><li><a href="mailto:{EMAIL2}">✉️ {EMAIL2}</a></li><li><a href="{INSTA}">📷 Instagram</a></li>{fb}<li>📍 {esc(ADDRESS)}</li></ul></div>
  </div>
  <div class="legal">© {date.today().year} {LEGAL_NAME}. All rights reserved. · <a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a> · <a href="refund-policy.html">Refund Policy</a> · <a href="disclaimer.html">Disclaimer</a></div>
 </div></footer>
@@ -476,7 +477,7 @@ CONTACT_LINES = f"""<ul>
 <li><b>Address:</b> {esc(ADDRESS)}</li>
 <li><b>Phone:</b> <a href="tel:{PHONE1}">{PHONE1_TXT}</a>, <a href="tel:{PHONE2}">{PHONE2_TXT}</a></li>
 <li><b>WhatsApp:</b> <a href="https://wa.me/{WA}">{PHONE1_TXT}</a> · <b>WhatsApp Business:</b> <a href="https://wa.me/{WA_BIZ}">{WA_BIZ_TXT}</a></li>
-<li><b>Email:</b> <a href="mailto:{EMAIL}">{EMAIL}</a></li>
+<li><b>Email:</b> <a href="mailto:{EMAIL}">{EMAIL}</a>, <a href="mailto:{EMAIL2}">{EMAIL2}</a></li>
 </ul>"""
 
 INFO = [
@@ -509,7 +510,7 @@ INFO = [
 <div class="grid">
  <div class="card"><h3>📞 Call us</h3><p><a href="tel:{PHONE1}">{PHONE1_TXT}</a><br><a href="tel:{PHONE2}">{PHONE2_TXT}</a></p></div>
  <div class="card"><h3>💬 WhatsApp</h3><p><a href="https://wa.me/{WA}">{PHONE1_TXT}</a><br>Business: <a href="https://wa.me/{WA_BIZ}">{WA_BIZ_TXT}</a></p></div>
- <div class="card"><h3>✉️ Email</h3><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+ <div class="card"><h3>✉️ Email</h3><p><a href="mailto:{EMAIL}">{EMAIL}</a><br><a href="mailto:{EMAIL2}">{EMAIL2}</a></p></div>
  <div class="card"><h3>📍 Office address</h3><p>{LEGAL_NAME}<br>{esc(ADDRESS)}</p></div>
 </div>
 <h2 style="margin-top:36px">Find us</h2>
