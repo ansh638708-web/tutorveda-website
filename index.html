@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home Tutors in Lucknow | Tutorveda – Class 1–12, JEE, NEET | Free Demo</title>
-<meta name="description" content="Tutorveda provides verified home tutors in Lucknow and online tutors for Class 1 to 12, CBSE, ICSE and UP Board, JEE and NEET. One-to-one classes, flexible timings and a free demo class. Call +91 88815 02560 or +91 63892 42560, WhatsApp +91 88815 02560.">
+<meta name="description" content="Tutorveda, a network of 2500+ tutors, provides verified home tutors in Lucknow and online tutors for Class 1 to 12, CBSE, ICSE and UP Board, JEE and NEET. One-to-one classes, flexible timings and a free demo class. Call +91 88815 02560 or +91 63892 42560, WhatsApp +91 88815 02560.">
 <link rel="canonical" href="https://tutorveda.in/">
 <meta name="theme-color" content="#1546a0">
 <link rel="icon" type="image/png" href="logo.png?v=2">
@@ -394,9 +394,9 @@ footer .logo b{color:#fff}footer .logo small{color:#94a3b8}
    <div class="proof"><span>Verified tutors</span><span>No hidden fees</span><span>Quick response</span><span>Replace tutor anytime</span></div>
    <div class="cta"><a class="btn b" href="#demo">Book free demo</a><a class="btn wa wa-link" href="https://wa.me/918881502560">Chat on WhatsApp</a></div>
    <div class="stats">
+    <div class="stat"><b class="gt">2500+</b><span>Tutor network</span></div>
     <div class="stat"><b class="gt">1–12</b><span>All classes</span></div>
     <div class="stat"><b class="gt">6+</b><span>Boards covered</span></div>
-    <div class="stat"><b class="gt">15+</b><span>Subjects</span></div>
     <div class="stat"><b class="gt">₹0</b><span>Demo class fee</span></div>
    </div>
   </div>
@@ -453,7 +453,7 @@ footer .logo b{color:#fff}footer .logo small{color:#94a3b8}
 </div></section>
 
 <section class="sec alt" id="tutors"><div class="wrap">
- <div class="sh"><span class="pill">Our experts</span><h2>Meet our <span class="gt">top tutors</span></h2><p>Qualified and verified tutors who teach at home and online.</p></div>
+ <div class="sh"><span class="pill">Our experts</span><h2>Meet our <span class="gt">top tutors</span></h2><p>A few of the verified tutors from our network of 2500+ teachers across Lucknow.</p></div>
  <p class="sample" id="tcount" hidden style="margin:0 0 18px"></p>
  <div class="grid g3" id="tlist"><div class="empty"><b>Our verified tutor list is being updated</b>Book a free demo and we will match the right tutor for your child.</div></div>
  <div class="center" id="tmore-wrap" hidden><button class="btn w" type="button" id="tmore">Show more tutors</button></div>
@@ -470,7 +470,7 @@ footer .logo b{color:#fff}footer .logo small{color:#94a3b8}
 </div></section>
 
 <section class="sec alt" id="about"><div class="wrap about">
- <div class="apic"><img src="logo.png?v=2" alt="Tutorveda emblem"><div class="bdg"><b>1-to-1</b><span>Personal classes</span></div></div>
+ <div class="apic"><img src="logo.png?v=2" alt="Tutorveda emblem"><div class="bdg"><b>2500+</b><span>Tutors in our network</span></div></div>
  <div>
   <span class="pill">About us</span>
   <h2>Why <span class="gt">Tutorveda</span> is the learning partner families trust</h2>
@@ -528,7 +528,7 @@ footer .logo b{color:#fff}footer .logo small{color:#94a3b8}
   <div><b>Free</b><span>Demo class</span></div>
   <div><b>1-to-1</b><span>Personal attention</span></div>
   <div><b>Home</b><span>&amp; online classes</span></div>
-  <div><b>All</b><span>Boards &amp; classes</span></div>
+  <div><b>2500+</b><span>Tutors in our network</span></div>
  </div>
  <div class="cta"><a class="btn wa wa-link" href="https://wa.me/918881502560">Book Free Demo Now</a><a class="btn gl tel" href="tel:+918881502560">📞 Call +91 88815 02560</a><a class="btn gl tel" href="tel:+916389242560">📞 Call +91 63892 42560</a></div>
  <div class="chk"><span>Free demo</span><span>No advance payment</span><span>Replace tutor anytime</span><span>Verified &amp; safe</span></div>
@@ -605,7 +605,7 @@ $('prev').addEventListener('click', ()=>car.scrollBy({left:-step(),behavior:'smo
 $('next').addEventListener('click', ()=>car.scrollBy({left:step(),behavior:'smooth'}));
 car.addEventListener('keydown', e=>{ if(e.key==='ArrowRight'){e.preventDefault();car.scrollBy({left:step(),behavior:'smooth'})} if(e.key==='ArrowLeft'){e.preventDefault();car.scrollBy({left:-step(),behavior:'smooth'})} });
 
-const STRIP = ['100% verified tutors','Free demo class','Home & online tuition','CBSE · ICSE · State boards','Class 1 to 12','JEE & NEET preparation','Replace tutor anytime','No advance payment'];
+const STRIP = ['2500+ tutors in our network','100% verified tutors','Free demo class','Home & online tuition','CBSE · ICSE · State boards','Class 1 to 12','JEE & NEET preparation','Replace tutor anytime','No advance payment'];
 $('strip').innerHTML = [...STRIP,...STRIP].map(s=>`<span>${s}</span>`).join('');
 
 const FEATS = [
@@ -655,7 +655,7 @@ async function loadTutors(){
  const html = data.map(tutorCard).join('');
  if(tShown === 0) $('tlist').innerHTML = html; else $('tlist').insertAdjacentHTML('beforeend', html);
  tShown += data.length;
- $('tcount').textContent = tTotal > T_PAGE ? `Showing ${tShown} of ${tTotal} verified tutors, most experienced first` : `${tTotal} verified tutor${tTotal === 1 ? '' : 's'}, most experienced first`;
+ $('tcount').textContent = 'Featured tutors, most experienced first';
  $('tcount').hidden = false;
  $('tmore-wrap').hidden = tShown >= tTotal;
 }
