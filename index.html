@@ -189,10 +189,10 @@ input:focus,select:focus{outline:none;border-color:var(--b5);background:#fff;box
 
 /* tutor cards */
 .tutor{background:var(--b0);border:1px solid var(--b1);border-radius:22px;padding:22px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px}
-.tt{display:flex;gap:14px;align-items:center}
-.av{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 22px Sora,sans-serif;color:#fff;background:var(--grad)}
+.tt{display:flex;gap:14px;align-items:center;min-height:78px}
+.av{flex:none;width:72px;height:72px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font:800 24px Sora,sans-serif;color:#fff;background:var(--grad);border:3px solid #fff;box-shadow:0 0 0 2px var(--b1),0 6px 16px rgba(15,32,68,.12)}
 .tutor:nth-child(2n) .av{background:linear-gradient(135deg,#f97316,#fbbf24)}
-.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 2px var(--b1)}
+.av img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%}
 .tbio{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tt h3{font-size:18px}
 .ver{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:#059669}
