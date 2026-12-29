@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
 <style>
 :root{color-scheme:light;
 --sky:#0ea5e9;--sky6:#0284c7;--sky7:#0369a1;--sky1:#e0f2fe;--sky0:#f0f9ff;--sky2:#bae6fd;
@@ -164,6 +165,15 @@ dialog.drawer{margin:0 0 0 auto;height:100%;max-height:100%;width:min(100vw,560p
 /* dialogs */
 dialog.modal{border-radius:16px;width:min(94vw,500px);box-shadow:0 30px 80px rgba(15,23,42,.3)}
 dialog.wide{width:min(94vw,780px);max-height:92vh}
+#cdlg{width:min(94vw,560px)}
+#cdlg .cbox{height:min(58vh,420px);background:#0f172a}
+#cdlg .cbox img{display:block;max-width:100%}
+#cdlg .cempty{height:100%;display:grid;place-items:center;color:#cbd5e1;font-weight:600;text-align:center;padding:20px}
+#cdlg .ctools{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px;border-top:1px solid var(--line)}
+#cdlg .ctools button{min-width:42px;height:40px;border-radius:10px;border:1px solid var(--line);background:#f8fafc;font-size:16px;cursor:pointer;padding:0 10px}
+#cdlg .ctools label.btn{cursor:pointer}
+#cdlg .cropper-view-box,#cdlg .cropper-face{border-radius:50%}
+#cdlg .cropper-view-box{outline:2px solid rgba(255,255,255,.9)}
 .mhead{padding:16px 20px;border-bottom:1px solid var(--line);font-weight:700;font-size:16px}
 .mbody{padding:16px 20px;display:grid;gap:12px}
 .mfoot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:var(--sky0)}
@@ -383,7 +393,7 @@ dialog.wide{width:min(94vw,780px);max-height:92vh}
     <label>Fee per month (₹)<input id="e-fee" type="number" min="0" max="200000" inputmode="numeric"></label>
     <label>ID proof type<select id="e-idtype"><option value="">Not set</option><option>Aadhaar card</option><option>PAN card</option><option>Voter ID</option><option>Driving licence</option><option>Passport</option></select></label>
     <label class="full">Bio<textarea id="e-about" maxlength="1000"></textarea></label>
-    <label class="full">Replace profile photo (optional)<input type="file" id="e-photo" accept="image/*"></label>
+    <div class="full"><label>Profile photo</label><button type="button" class="btn s sm" id="e-photo-btn">📷 Change / crop photo</button> <small style="color:var(--mute)">Saved separately, straight away.</small></div>
    </div>
    <div class="msg" id="e-msg" role="alert"></div>
   </div>
@@ -391,6 +401,19 @@ dialog.wide{width:min(94vw,780px);max-height:92vh}
  </form>
 </dialog>
 
+<!-- profile photo crop dialog -->
+<dialog class="modal" id="cdlg">
+ <div class="mhead" id="c-title">Edit profile photo</div>
+ <div class="cbox" id="c-box"><img id="c-img" alt="Photo to crop"></div>
+ <div class="ctools">
+  <button type="button" id="c-zin" title="Zoom in">＋</button><button type="button" id="c-zout" title="Zoom out">－</button>
+  <button type="button" id="c-rot" title="Rotate">⟳</button><button type="button" id="c-reset" title="Reset">↺</button>
+  <label class="btn s sm" style="margin-left:auto">📁 Choose new photo<input type="file" id="c-file" accept="image/*" hidden></label>
+ </div>
+ <div class="msg" id="c-msg" role="alert" style="margin:0 16px"></div>
+ <div class="mfoot"><button type="button" class="btn s" id="c-cancel">Cancel</button><button type="button" class="btn p" id="c-save">Save photo</button></div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
@@ -633,6 +656,7 @@ function renderDrawer(){
  if(t.status!=='rejected') A.push(`<button class="btn r" data-act="reject">✕ Reject</button>`);
  if(t.status==='rejected') A.push(`<button class="btn s" data-act="pending">Move to pending</button>`);
  A.push(`<button class="btn p" data-act="edit">✎ Edit profile</button>`);
+ A.push(`<button class="btn s" data-act="photo">📷 Edit photo</button>`);
  $('dr-body').innerHTML = `
   <div class="abar">${A.join('')}</div>
   ${t.status==='rejected' && t.reject_reason ? `<div class="box bad"><b>Rejection reason (tutor sees this):</b>\n${esc(t.reject_reason)}</div>` : ''}
@@ -682,6 +706,7 @@ async function onDrawerClick(e){
  if(act==='reject') return openNote('Reason for rejecting ' + t.full_name + ' (the tutor will see this)', t.reject_reason || 'Please upload a clear ID proof and marksheet.', async text=>{ if(await setTutor(id, { status:'rejected', reject_reason: text || null })) flash(t.full_name + ' was rejected.', 'ok'); });
  if(act==='note') return openNote('Private admin note for ' + t.full_name, t.admin_notes||'', async text=>{ await setTutor(id, { admin_notes: text || null }); });
  if(act==='edit') return openEdit(t);
+ if(act==='photo') return openCrop(t);
  if(act==='del') return confirm2(b, async ()=>{
   const { error } = await db.from('tutors').delete().eq('id', id);
   if(error) return flash('Could not delete: ' + error.message);
@@ -708,7 +733,7 @@ function openEdit(t){
  const v = (id, x) => $(id).value = x ?? '';
  v('e-name', t.full_name); v('e-phone', t.phone); v('e-email', t.email); v('e-gender', t.gender); v('e-qual', t.qualification);
  v('e-exp', t.experience); v('e-classes', t.classes); v('e-mode', t.mode || 'Home'); v('e-area', t.area); v('e-city', t.city);
- v('e-fee', t.fee); v('e-about', t.about); v('e-idtype', t.id_type); $('e-photo').value = '';
+ v('e-fee', t.fee); v('e-about', t.about); v('e-idtype', t.id_type);
  document.querySelectorAll('input[name=esub]').forEach(i=>i.checked = (t.subjects||[]).includes(i.value));
  document.querySelectorAll('input[name=eboard]').forEach(i=>i.checked = (t.boards||[]).includes(i.value));
  $('e-msg').textContent = ''; $('e-msg').className = 'msg';
@@ -716,6 +741,7 @@ function openEdit(t){
  $('edlg').showModal();
 }
 $('e-cancel').addEventListener('click', ()=>$('edlg').close());
+$('e-photo-btn').addEventListener('click', ()=>{ if(editing) openCrop(editing); });
 $('ef').addEventListener('submit', async e=>{
  e.preventDefault();
  const t = editing, m = $('e-msg'), btn = $('e-save'); m.className = 'msg err';
@@ -732,25 +758,69 @@ $('ef').addEventListener('submit', async e=>{
   subjects: [...document.querySelectorAll('input[name=esub]:checked')].map(i=>i.value),
   boards: [...document.querySelectorAll('input[name=eboard]:checked')].map(i=>i.value)
  };
- btn.disabled = true; let newPhoto = null;
+ btn.disabled = true;
  try{
-  const f = $('e-photo').files[0];
-  if(f){
-   const blob = await shrink(f, 700, 0.86);
-   newPhoto = `${t.id}/photo-${Date.now()}.jpg`;
-   const { error } = await db.storage.from(PHOTO_BUCKET).upload(newPhoto, blob, { contentType:'image/jpeg', upsert:false });
-   if(error){ newPhoto = null; throw new Error('Photo upload failed: ' + error.message); }
-   patch.photo_path = newPhoto;
-  }
-  const oldPhoto = t.photo_path;
   const { error } = await db.from('tutors').update(patch).eq('id', t.id);
   if(error) throw new Error('Could not save: ' + error.message);
-  if(newPhoto && oldPhoto) await db.storage.from(PHOTO_BUCKET).remove([oldPhoto]);
   Object.assign(t, patch); renderTutors(); if(openId===t.id) renderDrawer(); $('edlg').close(); flash('Profile saved.', 'ok');
  }catch(err){
-  if(newPhoto) await db.storage.from(PHOTO_BUCKET).remove([newPhoto]);
   m.textContent = err.message || String(err);
  }finally{ btn.disabled = false; }
+});
+
+/* profile photo: crop / zoom / rotate (admin) */
+let cropT = null, cropper = null, cropUrl = '';
+function cropLoad(src){
+ const img = $('c-img');
+ if(cropper){ cropper.destroy(); cropper = null; }
+ $('c-msg').textContent = ''; $('c-msg').className = 'msg';
+ if(!src){ img.removeAttribute('src'); img.hidden = true; return; }
+ img.hidden = false;
+ img.crossOrigin = /^blob:/.test(src) ? null : 'anonymous';
+ img.onload = ()=>{ cropper = new Cropper(img, { aspectRatio:1, viewMode:1, dragMode:'move', autoCropArea:0.9, background:false, guides:false, toggleDragModeOnDblclick:false }); };
+ img.onerror = ()=>{ $('c-msg').className = 'msg err'; $('c-msg').textContent = 'This photo could not be opened. Choose a JPG or PNG photo instead.'; };
+ img.src = src;
+}
+function openCrop(t){
+ cropT = t;
+ $('c-title').textContent = 'Edit photo: ' + t.full_name;
+ $('c-file').value = '';
+ cropLoad(t.photo_path ? photoUrl(t.photo_path) + '?v=' + Date.now() : '');
+ if(!t.photo_path){ $('c-msg').className = 'msg'; $('c-msg').textContent = 'No photo yet. Choose a photo to upload.'; }
+ $('cdlg').showModal();
+}
+$('c-file').addEventListener('change', ()=>{
+ const f = $('c-file').files[0]; if(!f) return;
+ if(cropUrl) URL.revokeObjectURL(cropUrl);
+ cropUrl = URL.createObjectURL(f); cropLoad(cropUrl);
+});
+$('c-zin').addEventListener('click', ()=> cropper && cropper.zoom(0.1));
+$('c-zout').addEventListener('click', ()=> cropper && cropper.zoom(-0.1));
+$('c-rot').addEventListener('click', ()=> cropper && cropper.rotate(90));
+$('c-reset').addEventListener('click', ()=> cropper && cropper.reset());
+$('c-cancel').addEventListener('click', ()=> $('cdlg').close());
+$('cdlg').addEventListener('close', ()=>{ if(cropper){ cropper.destroy(); cropper = null; } });
+$('c-save').addEventListener('click', async ()=>{
+ const t = cropT, m = $('c-msg'), btn = $('c-save');
+ if(!t || !cropper){ m.className = 'msg err'; m.textContent = 'Choose a photo first.'; return; }
+ btn.disabled = true; btn.textContent = 'Saving…'; let newPhoto = null;
+ try{
+  const canvas = cropper.getCroppedCanvas({ width:700, height:700, fillColor:'#fff', imageSmoothingQuality:'high' });
+  if(!canvas) throw new Error('Could not read this photo.');
+  const blob = await new Promise((res, rej)=> canvas.toBlob(b => b ? res(b) : rej(new Error('Could not read this photo.')), 'image/jpeg', 0.88));
+  newPhoto = `${t.id}/photo-${Date.now()}.jpg`;
+  const up = await db.storage.from(PHOTO_BUCKET).upload(newPhoto, blob, { contentType:'image/jpeg', upsert:false });
+  if(up.error){ newPhoto = null; throw new Error('Photo upload failed: ' + up.error.message); }
+  const oldPhoto = t.photo_path;
+  const { error } = await db.from('tutors').update({ photo_path: newPhoto }).eq('id', t.id);
+  if(error) throw new Error('Could not save: ' + error.message);
+  if(oldPhoto) await db.storage.from(PHOTO_BUCKET).remove([oldPhoto]);
+  t.photo_path = newPhoto; renderTutors(); if(openId===t.id) renderDrawer();
+  $('cdlg').close(); flash('Photo updated' + (t.status==='approved' ? ' on the website.' : '.'), 'ok');
+ }catch(err){
+  if(newPhoto) await db.storage.from(PHOTO_BUCKET).remove([newPhoto]);
+  m.className = 'msg err'; m.textContent = err.message || String(err);
+ }finally{ btn.disabled = false; btn.textContent = 'Save photo'; }
 });
 
 /* jobs */
