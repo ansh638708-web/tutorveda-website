@@ -246,7 +246,7 @@ input:focus,select:focus{outline:none;border-color:var(--b5);background:#fff;box
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:14px}
 .tile{position:relative;background:var(--b0);border:1px solid var(--b1);border-radius:18px;padding:18px;text-decoration:none;box-shadow:var(--sh);transition:transform .2s,border-color .2s}
 .tile:hover{transform:translateY(-3px);border-color:var(--b5)}
-.tile .num{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#fff;color:var(--b7);font:800 17px Sora,sans-serif;margin-bottom:10px}
+.tile .num{display:grid;place-items:center;min-width:42px;width:fit-content;padding:0 9px;height:42px;border-radius:12px;background:#fff;color:var(--b7);font:800 17px Sora,sans-serif;margin-bottom:10px}
 .tile b{display:block;font-size:15.5px}.tile span{font-size:13px;color:var(--mute);font-weight:600}
 .tile.bd::after{content:"BOARD";position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:800;background:var(--or);color:#fff;padding:2px 8px;border-radius:999px}
 
@@ -390,12 +390,12 @@ footer .logo b{color:#fff}footer .logo small{color:#94a3b8}
   <div>
    <span class="demo-tag">Free demo class available</span>
    <h1>Find the <span class="gt">best home tutors</span> in Lucknow</h1>
-   <p class="desc">Tutorveda connects you with <b>verified home tutors in Lucknow</b> and <b>online tutors</b> for <b>Class 1 to 12</b>, <b>CBSE, ICSE &amp; State Boards</b>, and <b>JEE / NEET</b> preparation. One-to-one classes, flexible timings and a free demo before you decide.</p>
+   <p class="desc">Tutorveda connects you with <b>verified home tutors in Lucknow</b> and <b>online tutors</b> for <b>Class 1 to 12</b> (CBSE, ICSE &amp; State Boards), <b>competitive exams</b> like JEE, NEET, CUET, CAT, CLAT and IELTS, and skills like <b>coding, spoken English, music and arts</b>. One-to-one classes, flexible timings and a free demo before you decide.</p>
    <div class="proof"><span>Verified tutors</span><span>No hidden fees</span><span>Quick response</span><span>Replace tutor anytime</span></div>
    <div class="cta"><a class="btn b" href="#demo">Book free demo</a><a class="btn wa wa-link" href="https://wa.me/918881502560">Chat on WhatsApp</a></div>
    <div class="stats">
     <div class="stat"><b class="gt">2500+</b><span>Tutor network</span></div>
-    <div class="stat"><b class="gt">1–12</b><span>All classes</span></div>
+    <div class="stat"><b class="gt">65+</b><span>Subjects &amp; exams</span></div>
     <div class="stat"><b class="gt">6+</b><span>Boards covered</span></div>
     <div class="stat"><b class="gt">₹0</b><span>Demo class fee</span></div>
    </div>
@@ -480,7 +480,7 @@ footer .logo b{color:#fff}footer .logo small{color:#94a3b8}
    <div><b>Class 1–12</b><span>Every school class</span></div>
    <div><b>All boards</b><span>CBSE, ICSE, State, IB</span></div>
    <div><b>Home &amp; online</b><span>Your choice of mode</span></div>
-   <div><b>JEE &amp; NEET</b><span>Entrance preparation</span></div>
+   <div><b>Competitive exams</b><span>JEE, NEET, CUET, CAT, CLAT &amp; more</span></div>
   </div>
  </div>
 </div></section>
@@ -491,7 +491,7 @@ footer .logo b{color:#fff}footer .logo small{color:#94a3b8}
 </div></section>
 
 <section class="sec alt" id="classes"><div class="wrap">
- <div class="sh"><span class="pill">Classes</span><h2>Classes <span class="gt">we teach</span></h2><p>From pre-primary to board exams and competitive entrance preparation.</p></div>
+ <div class="sh"><span class="pill">Classes</span><h2>Classes, exams <span class="gt">&amp; skills we teach</span></h2><p>From pre-primary and board classes to competitive exams, computer skills, music and arts.</p></div>
  <div id="cls"></div>
 </div></section>
 
@@ -605,7 +605,7 @@ $('prev').addEventListener('click', ()=>car.scrollBy({left:-step(),behavior:'smo
 $('next').addEventListener('click', ()=>car.scrollBy({left:step(),behavior:'smooth'}));
 car.addEventListener('keydown', e=>{ if(e.key==='ArrowRight'){e.preventDefault();car.scrollBy({left:step(),behavior:'smooth'})} if(e.key==='ArrowLeft'){e.preventDefault();car.scrollBy({left:-step(),behavior:'smooth'})} });
 
-const STRIP = ['2500+ tutors in our network','100% verified tutors','Free demo class','Home & online tuition','CBSE · ICSE · State boards','Class 1 to 12','JEE & NEET preparation','Replace tutor anytime','No advance payment'];
+const STRIP = ['2500+ tutors in our network','100% verified tutors','Free demo class','Home & online tuition','CBSE · ICSE · State boards','Class 1 to 12','JEE, NEET, CUET, CAT & CLAT','IELTS, SAT & GRE','Coding, music & arts','Replace tutor anytime','No advance payment'];
 $('strip').innerHTML = [...STRIP,...STRIP].map(s=>`<span>${s}</span>`).join('');
 
 const FEATS = [
@@ -673,7 +673,9 @@ $('steps').innerHTML = STEPS.map((s,i)=>`<div class="card step"><div class="n">$
 const CG = [
  ['Pre-primary',[['PG','Play Group','Age 2–3'],['N','Nursery','Age 3–4'],['LKG','LKG','Age 4–5'],['UKG','UKG','Age 5–6']]],
  ['School classes 1 to 12', Array.from({length:12},(_,i)=>[String(i+1),`Class ${i+1}`, i<9?'All boards':'Board exam'])],
- ['Higher education & exams',[['JEE','JEE','Main & Advanced'],['NEET','NEET','Medical entrance'],['UG','Graduation','B.Sc, B.Com, BA'],['DIP','Diploma','Engineering basics'],['ENG','Spoken English','All ages']]]
+ ['Competitive exams',[['JEE','IIT-JEE','Main & Advanced'],['NEET','NEET','Medical entrance'],['PG','NEET-PG','Medical PG'],['OLY','Olympiad','School olympiads'],['CUET','CUET','University entrance'],['IPM','IPMAT','IIM integrated'],['CAT','CAT','MBA entrance'],['GATE','GATE','Engineering PG'],['CLAT','CLAT','Law entrance'],['CA','CA','Chartered Accountant'],['SAT','SAT','Study in the US'],['IELTS','IELTS','English test'],['TOEFL','TOEFL','English test'],['GRE','GRE','Masters abroad'],['GMAT','GMAT','MBA abroad']]],
+ ['College & skills',[['UG','Graduation','B.Sc, B.Com, BA'],['DIP','Diploma','Engineering basics'],['ENG','Spoken English','All ages'],['PS','Public Speaking','Confidence'],['CODE','Coding','Python, web'],['XL','MS Office & Excel','Computer skills'],['TLY','Tally','Accounting'],['VM','Vedic Maths','Fast maths'],['HW','Handwriting','Neat writing']]],
+ ['Music & arts',[['♪','Music & Singing','Vocal training'],['🎸','Guitar, Piano & more','Instruments'],['TBL','Tabla & Flute','Indian music'],['💃','Dance & Kathak','All styles'],['🎨','Drawing & Painting','Fine arts']]]
 ];
 $('cls').innerHTML = CG.map(g=>`<h3 class="cgh">${g[0]}</h3><div class="tiles">${g[1].map(t=>`<a class="tile${/^(9|10|11|12)$/.test(t[0])?' bd':''}" href="#demo"><div class="num">${t[0]}</div><b>${t[1]}</b><span>${t[2]}</span></a>`).join('')}</div>`).join('');
 
