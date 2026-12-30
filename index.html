@@ -786,14 +786,18 @@ $('ff').addEventListener('submit', async e=>{
  $('s-send').href = waUrl(t); $('s-ok').classList.add('on');
 });
 
-/* popup, once per visit */
-const pop=$('pop'); let seen=false;
-try{ seen = sessionStorage.getItem('tv-pop')==='1'; }catch(_){}
-const closePop=()=>{ pop.classList.remove('on'); try{sessionStorage.setItem('tv-pop','1')}catch(_){} };
-if(!seen) setTimeout(()=>pop.classList.add('on'), 1500);
+/* popup: shows after 1.5 s; if closed without choosing, comes back every 30 s.
+   Stops for the visit once the visitor picks "Hire a Tutor" / "Join as a Tutor" or sends the demo form. */
+const pop=$('pop'); let popTimer=null;
+const popDone=()=>{ try{ return sessionStorage.getItem('tv-pop-done')==='1'; }catch(_){ return false; } };
+const markDone=()=>{ try{ sessionStorage.setItem('tv-pop-done','1'); }catch(_){} clearTimeout(popTimer); };
+const showPop=()=>{ if(!popDone()) pop.classList.add('on'); };
+const closePop=()=>{ if(!pop.classList.contains('on')) return; pop.classList.remove('on'); clearTimeout(popTimer); if(!popDone()) popTimer=setTimeout(showPop, 30000); };
+popTimer=setTimeout(showPop, 1500);
 $('popx').addEventListener('click', closePop);
-pop.addEventListener('click', e=>{ if(e.target===pop || e.target.closest('.pclose')) closePop(); });
+pop.addEventListener('click', e=>{ if(e.target.closest('.pclose')){ markDone(); pop.classList.remove('on'); } else if(e.target===pop) closePop(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closePop(); });
+document.querySelectorAll('form').forEach(f=>f.addEventListener('submit', markDone));
 
 $('yr').textContent = new Date().getFullYear();
 }
