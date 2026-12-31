@@ -281,6 +281,7 @@ dialog.wide{width:min(94vw,780px);max-height:92vh}
     <div class="card">
      <div class="tools">
       <div class="seg" role="group" aria-label="Filter tutors" id="tseg"></div>
+      <button class="btn r sm" type="button" id="tdelrej" hidden>🗑 Delete all rejected</button>
       <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="tq" type="search" placeholder="Search name, subject, area, phone…" aria-label="Search tutors"></div>
      </div>
      <div class="scroll"><table class="stack">
@@ -517,7 +518,11 @@ function bind(){
  $('jf').addEventListener('submit', addJob);
  $('lbody').addEventListener('change', onLeadChange);
  $('lbody').addEventListener('click', onLeadClick);
- $('tbody').addEventListener('click', e=>{ const r = e.target.closest('tr[data-id]'); if(r) openDrawer(r.dataset.id); });
+ $('tbody').addEventListener('click', e=>{
+  const d = e.target.closest('button[data-del]');
+  if(d){ e.stopPropagation(); const t = TUTORS.find(x=>x.id===d.dataset.del); if(t) confirm2(d, async ()=>{ if(await deleteTutor(t)){ renderTutors(); renderDash(); flash(t.full_name + ' was deleted permanently.', 'ok'); } }, 'Click again to delete'); return; }
+  const r = e.target.closest('tr[data-id]'); if(r) openDrawer(r.dataset.id); });
+ $('tdelrej').addEventListener('click', e=>deleteRejected(e.currentTarget));
  $('tbody').addEventListener('keydown', e=>{ const r = e.target.closest('tr[data-id]'); if(r && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); openDrawer(r.dataset.id); } });
  $('d-recent').addEventListener('click', e=>{ if(e.target.closest('li[data-lead]')) go('leads'); });
  $('dr-body').addEventListener('click', onDrawerClick);
@@ -624,6 +629,7 @@ function downloadCsv(){
 function renderTutors(){
  const count = s => TUTORS.filter(t=>!s || t.status===s).length;
  $('tseg').innerHTML = [['pending','Pending'],['approved','Live'],['rejected','Rejected'],['','All']].map(([f,n])=>`<button type="button" data-f="${f}" aria-pressed="${tfilter===f}">${n}<small>${count(f)}</small></button>`).join('');
+ const nRej = count('rejected'), bd = $('tdelrej'); bd.hidden = !(tfilter==='rejected' && nRej); if(!bd.dataset.armed) bd.textContent = '🗑 Delete all rejected (' + nRej + ')';
  const q = $('tq').value.trim().toLowerCase();
  const T = TUTORS.filter(t => (!tfilter || t.status===tfilter) && (!q || [t.full_name,t.phone,t.area,t.city,t.qualification,(t.subjects||[]).join(' ')].join(' ').toLowerCase().includes(q)));
  const docs = t => { const need = [t.photo_path, t.id_doc_path, t.qual_doc_path].concat(t.id_type==='Aadhaar card' ? [t.id_doc_back_path] : []); const n = need.filter(Boolean).length, all = need.length; return n===all ? `<span class="dok"><span class="y">✓ All ${all}</span></span>` : `<span class="dok"><span class="n">⚠ ${n}/${all}</span></span>`; };
@@ -634,7 +640,7 @@ function renderTutors(){
   <td data-l="Documents">${docs(t)}</td>
   <td data-l="Status"><span class="pill st-${t.status}">${TS[t.status]}</span></td>
   <td data-l="Joined">${fmtD(t.created_at)}</td>
-  <td><button class="btn s sm" type="button">Open →</button></td>
+  <td><div class="acts"><button class="btn s sm" type="button">Open →</button>${t.status==='rejected' ? `<button class="btn r sm" type="button" data-del="${t.id}">🗑 Delete</button>` : ''}</div></td>
  </tr>`).join('') || `<tr><td colspan="7" class="empty">${TUTORS.length ? 'No tutors in this list.' : 'No tutors have registered yet. Share your website\'s "Join as Tutor" link.'}</td></tr>`;
 }
 
@@ -655,7 +661,7 @@ function renderDrawer(){
  if(t.status!=='approved') A.push(`<button class="btn g" data-act="approve">✓ Approve &amp; publish</button>`);
  if(t.status==='approved') A.push(`<button class="btn y" data-act="unpublish">Remove from website</button>`);
  if(t.status!=='rejected') A.push(`<button class="btn r" data-act="reject">✕ Reject</button>`);
- if(t.status==='rejected') A.push(`<button class="btn s" data-act="pending">Move to pending</button>`);
+ if(t.status==='rejected') A.push(`<button class="btn s" data-act="pending">Move to pending</button>`, `<button class="btn r" data-act="del">🗑 Delete profile</button>`);
  A.push(`<button class="btn p" data-act="edit">✎ Edit profile</button>`);
  A.push(`<button class="btn s" data-act="photo">📷 Edit photo</button>`);
  $('dr-body').innerHTML = `
@@ -686,6 +692,21 @@ async function setTutor(id, patch){
  const { error } = await db.from('tutors').update(patch).eq('id', id);
  if(error){ flash('Could not update tutor: ' + error.message); return false; }
  Object.assign(TUTORS.find(x=>x.id===id), patch); renderTutors(); renderDash(); if(openId===id) renderDrawer(); return true;
+}
+async function deleteTutor(t){
+ const { error } = await db.from('tutors').delete().eq('id', t.id);
+ if(error){ flash('Could not delete ' + t.full_name + ': ' + error.message); return false; }
+ if(t.photo_path) await db.storage.from(PHOTO_BUCKET).remove([t.photo_path]);
+ const docs = [t.id_doc_path, t.id_doc_back_path, t.qual_doc_path].filter(Boolean); if(docs.length) await db.storage.from(DOC_BUCKET).remove(docs);
+ TUTORS = TUTORS.filter(x=>x.id!==t.id); return true;
+}
+async function deleteRejected(b){
+ const R = TUTORS.filter(t=>t.status==='rejected'); if(!R.length) return;
+ confirm2(b, async ()=>{
+  b.disabled = true; let n = 0;
+  for(const t of R){ if(await deleteTutor(t)) n++; }
+  b.disabled = false; renderTutors(); renderDash(); flash(n + ' rejected tutor' + (n===1?'':'s') + ' deleted permanently.', 'ok');
+ }, 'Click again to delete all ' + R.length + ' permanently');
 }
 async function onDrawerClick(e){
  const b = e.target.closest('button[data-act]'); if(!b) return;
@@ -718,11 +739,7 @@ async function onDrawerClick(e){
  if(act==='edit') return openEdit(t);
  if(act==='photo') return openCrop(t);
  if(act==='del') return confirm2(b, async ()=>{
-  const { error } = await db.from('tutors').delete().eq('id', id);
-  if(error) return flash('Could not delete: ' + error.message);
-  if(t.photo_path) await db.storage.from(PHOTO_BUCKET).remove([t.photo_path]);
-  const docs = [t.id_doc_path, t.id_doc_back_path, t.qual_doc_path].filter(Boolean); if(docs.length) await db.storage.from(DOC_BUCKET).remove(docs);
-  TUTORS = TUTORS.filter(x=>x.id!==id); $('drawer').close(); renderTutors(); renderDash(); flash('Tutor deleted.', 'ok');
+  if(await deleteTutor(t)){ if($('drawer').open) $('drawer').close(); renderTutors(); renderDash(); flash(t.full_name + ' was deleted permanently.', 'ok'); }
  }, 'Click again to delete permanently');
 }
 
