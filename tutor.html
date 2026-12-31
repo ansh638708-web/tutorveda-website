@@ -222,6 +222,7 @@ input[type=file]::file-selector-button{font:700 14px "Plus Jakarta Sans",sans-se
 <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="docview.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -355,17 +356,12 @@ async function put(bucket, path, blob, type){
  if(error) throw new Error('Upload failed: ' + error.message);
  return path;
 }
-function haveDoc(el, path, label){
+function haveDoc(el, path, label, k){
  el.innerHTML = '';
  if(!path) return;
  el.append('✓ ' + label + ' uploaded');
- const b = document.createElement('button'); b.type = 'button'; b.textContent = 'View';
- b.addEventListener('click', async ()=>{
-  const w = window.open('', '_blank');
-  const { data, error } = await db.storage.from(DOC_BUCKET).createSignedUrl(path, 600);
-  if(error || !data){ if(w) w.close(); setMsg($('p-msg'), 'Could not open the file: ' + (error ? error.message : '')); return; }
-  if(w) w.location = data.signedUrl; else location.href = data.signedUrl;
- });
+ const b = document.createElement('button'); b.type = 'button'; b.textContent = 'View / rotate';
+ b.addEventListener('click', ()=>viewDoc(k, path, label));
  el.append(b, ' · choose a new file above to replace it');
 }
 /* ---------- instant uploads: each file is uploaded as soon as it is chosen ----------
@@ -388,10 +384,16 @@ function info(k, cls, text){ const el = $(SLOT[k][0]); el.className = 'finfo ' +
 function showDone(k){
  const el = info(k, 'ok', `✓ ${k === 'id' && isAadhaar() ? 'Aadhaar front side' : SLOT[k][2]} uploaded. Press “${$('p-btn').textContent}” below to submit.`);
  if(k !== 'photo'){
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'View';
-  b.addEventListener('click', ()=>openDoc(pending[k]));
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'View / rotate';
+  b.addEventListener('click', ()=>viewDoc(k, pending[k], SLOT[k][2]));
   el.append(' ', b);
  }
+}
+async function viewDoc(k, path, label){
+ const { data, error } = await db.storage.from(DOC_BUCKET).createSignedUrl(path, 600);
+ if(error || !data){ setMsg($('p-msg'), 'Could not open the file: ' + (error ? error.message : '')); return; }
+ DocView.open({ url: data.signedUrl, title: label, isPdf: /\.pdf$/i.test(path),
+  onSave: blob => uploadSlot(k, blob, 'jpg', 'image/jpeg') });
 }
 async function openDoc(path){
  const w = window.open('', '_blank');
@@ -484,10 +486,10 @@ async function loadProfile(){
  setStatus(data.status, data.reject_reason);
  if(data.photo_path) setPreview(photoUrl(data.photo_path));
  $('p-idtype').value = data.id_type || '';
- haveDoc($('have-id'), data.id_doc_path, data.id_type === 'Aadhaar card' ? 'Aadhaar front side' : (data.id_type || 'ID proof'));
- haveDoc($('have-idback'), data.id_doc_back_path, 'Aadhaar back side');
+ haveDoc($('have-id'), data.id_doc_path, data.id_type === 'Aadhaar card' ? 'Aadhaar front side' : (data.id_type || 'ID proof'), 'id');
+ haveDoc($('have-idback'), data.id_doc_back_path, 'Aadhaar back side', 'idback');
  idUi();
- haveDoc($('have-qual'), data.qual_doc_path, 'Marksheet / degree');
+ haveDoc($('have-qual'), data.qual_doc_path, 'Marksheet / degree', 'qual');
  $('p-consent').checked = !!data.consent_at;
  $('p-btn').textContent = 'Save changes';
  $('p-name').value = data.full_name||''; $('p-phone').value = data.phone||''; $('p-gender').value = data.gender||'';
