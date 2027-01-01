@@ -686,7 +686,7 @@ car.addEventListener('keydown', e=>{ if(e.key==='ArrowRight'){e.preventDefault()
  paint(0);
  const starTxt = n => '★'.repeat(n) + '☆'.repeat(5-n);
  const PAGE = 6; let shown = 0, total = 0;
- const card = r => `<article class="rvc"><div class="st" aria-label="${r.rating} out of 5 stars">${starTxt(r.rating)}</div><p>${esc(r.review)}</p><footer><span class="av" aria-hidden="true">${esc((r.name||'?').trim().charAt(0).toUpperCase())}</span><span><b>${esc(r.name)}</b><small>${esc([r.area, new Date(r.created_at).toLocaleDateString('en-IN',{month:'short',year:'numeric'})].filter(Boolean).join(' · '))}</small></span></footer></article>`;
+ const card = r => `<article class="rvc"><div class="st" aria-label="${r.rating} out of 5 stars">${starTxt(r.rating)}</div><p>${esc(r.review)}</p><footer><span class="av" aria-hidden="true">${esc((r.name||'?').trim().charAt(0).toUpperCase())}</span><span><b>${esc(r.name)}</b><small>${esc(r.area||'')}</small></span></footer></article>`;
  const updMore = () => { $('rv-more').hidden = shown >= total; $('rv-count').textContent = `Showing ${shown} of ${total} reviews`; };
  async function loadPage(){
   const { data, error } = await db.rpc('get_reviews', { p_offset: shown, p_limit: PAGE });
