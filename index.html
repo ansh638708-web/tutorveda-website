@@ -364,7 +364,10 @@ footer .logo b{color:#fff}footer .logo small{color:#94a3b8}
 .rv{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
 .rvsum{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #fde68a;border-radius:18px;padding:16px 20px;margin-bottom:18px;box-shadow:var(--sh)}
 .rvsum b{font:800 38px Sora,sans-serif;line-height:1}.rvsum i{font-style:normal;color:#f59e0b;font-size:20px;letter-spacing:2px}.rvsum span{color:var(--mute);font-size:14px;font-weight:600}
-.rvlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-height:620px;overflow-y:auto;padding:2px}
+.rvlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rvmore{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:18px}.rvmore[hidden]{display:none}
+.rvmore .btn{background:#fff;color:var(--b7);border:1.5px solid var(--b1);box-shadow:var(--sh)}.rvmore .btn:hover{border-color:var(--b5)}
+.rvmore small{color:var(--mute);font-size:13px}
 .rvc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh)}
 .rvc .st{color:#f59e0b;letter-spacing:2px}.rvc p{margin:8px 0 12px;color:#334155;font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
 .rvc footer{display:flex;align-items:center;gap:10px;font-size:13.5px}.rvc footer b{display:block;color:var(--ink)}.rvc footer small{color:var(--mute)}
@@ -564,6 +567,7 @@ textarea:focus{outline:none;border-color:var(--b5);background:#fff;box-shadow:0 
   <div>
    <div class="rvsum" id="rv-sum" hidden></div>
    <div class="rvlist" id="rv-list"><div class="rvnone">Reviews from parents will appear here. Has a Tutorveda tutor taught your child? Be the first to share your experience.</div></div>
+   <div class="rvmore" id="rv-more" hidden><button class="btn" type="button" id="rv-morebtn">Load more reviews</button><small id="rv-count"></small></div>
   </div>
   <form class="rvf" id="review" novalidate>
    <h3>Rate Tutorveda</h3>
@@ -678,15 +682,31 @@ car.addEventListener('keydown', e=>{ if(e.key==='ArrowRight'){e.preventDefault()
  stars.addEventListener('keydown', e=>{ const d = {ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key]; if(!d) return; e.preventDefault(); rating = Math.min(5, Math.max(1, (rating||0) + d)); paint(rating); stars.querySelectorAll('button')[rating-1].focus(); });
  paint(0);
  const starTxt = n => '★'.repeat(n) + '☆'.repeat(5-n);
+ const PAGE = 6; let shown = 0, total = 0;
+ const card = r => `<article class="rvc"><div class="st" aria-label="${r.rating} out of 5 stars">${starTxt(r.rating)}</div><p>${esc(r.review)}</p><footer><span class="av" aria-hidden="true">${esc((r.name||'?').trim().charAt(0).toUpperCase())}</span><span><b>${esc(r.name)}</b><small>${esc([r.area, new Date(r.created_at).toLocaleDateString('en-IN',{month:'short',year:'numeric'})].filter(Boolean).join(' · '))}</small></span></footer></article>`;
+ const updMore = () => { $('rv-more').hidden = shown >= total; $('rv-count').textContent = `Showing ${shown} of ${total} reviews`; };
+ async function loadPage(){
+  const { data, error } = await db.rpc('get_reviews', { p_offset: shown, p_limit: PAGE });
+  if(error || !data) return false;
+  if(!shown && data.length) $('rv-list').innerHTML = '';
+  $('rv-list').insertAdjacentHTML('beforeend', data.map(card).join(''));
+  shown += data.length; if(data.length < PAGE) total = shown; updMore(); return true;
+ }
  async function loadReviews(){
   if(!db) return;
-  const { data, error } = await db.rpc('get_reviews');
-  if(error || !data || !data.length) return;
-  const avg = data.reduce((a,r)=>a+r.rating,0) / data.length;
-  $('rv-sum').innerHTML = `<b>${avg.toFixed(1)}</b><div><i aria-hidden="true">${starTxt(Math.round(avg))}</i><br><span>Based on ${data.length} parent review${data.length>1?'s':''}</span></div>`;
+  const st = await db.rpc('review_stats');
+  const row = st.data && st.data[0]; total = row ? Number(row.total) : 0;
+  if(st.error || !total) return;
+  const avg = Number(row.average);
+  $('rv-sum').innerHTML = `<b>${avg.toFixed(1)}</b><div><i aria-hidden="true">${starTxt(Math.round(avg))}</i><br><span>Based on ${total} parent review${total>1?'s':''}</span></div>`;
   $('rv-sum').hidden = false;
-  $('rv-list').innerHTML = data.map(r=>`<article class="rvc"><div class="st" aria-label="${r.rating} out of 5 stars">${starTxt(r.rating)}</div><p>${esc(r.review)}</p><footer><span class="av" aria-hidden="true">${esc((r.name||'?').trim().charAt(0).toUpperCase())}</span><span><b>${esc(r.name)}</b><small>${esc([r.area, new Date(r.created_at).toLocaleDateString('en-IN',{month:'short',year:'numeric'})].filter(Boolean).join(' · '))}</small></span></footer></article>`).join('');
+  await loadPage();
  }
+ $('rv-morebtn').addEventListener('click', async e=>{
+  const b = e.currentTarget; b.disabled = true; b.textContent = 'Loading…';
+  const ok = await loadPage();
+  b.disabled = false; b.textContent = ok ? 'Load more reviews' : 'Could not load, tap to try again';
+ });
  loadReviews().catch(()=>{});
  $('review').addEventListener('submit', async e=>{
   e.preventDefault();

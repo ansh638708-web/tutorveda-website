@@ -38,17 +38,30 @@ create policy "admin deletes reviews" on public.reviews
 grant insert on public.reviews to anon, authenticated;
 grant select, update, delete on public.reviews to authenticated;
 
--- public list of approved reviews (no phone numbers)
-create or replace function public.get_reviews()
+-- public list of approved reviews (no phone numbers), page by page
+drop function if exists public.get_reviews();
+create or replace function public.get_reviews(p_offset int default 0, p_limit int default 6)
 returns table (id bigint, created_at timestamptz, name text, area text, rating smallint, review text)
 language sql stable security definer set search_path = public as $$
   select r.id, r.created_at, r.name, r.area, r.rating, r.review
   from public.reviews r
   where r.status = 'approved'
-  order by r.created_at desc
-  limit 60;
+  order by r.created_at desc, r.id desc
+  offset greatest(coalesce(p_offset, 0), 0)
+  limit least(greatest(coalesce(p_limit, 6), 1), 50);
 $$;
-revoke all on function public.get_reviews() from public;
-grant execute on function public.get_reviews() to anon, authenticated;
+revoke all on function public.get_reviews(int, int) from public;
+grant execute on function public.get_reviews(int, int) to anon, authenticated;
+
+-- total count and average of ALL approved reviews
+create or replace function public.review_stats()
+returns table (total bigint, average numeric)
+language sql stable security definer set search_path = public as $$
+  select count(*), round(avg(rating)::numeric, 1)
+  from public.reviews
+  where status = 'approved';
+$$;
+revoke all on function public.review_stats() from public;
+grant execute on function public.review_stats() to anon, authenticated;
 
 select 'Reviews table ready' as result;
