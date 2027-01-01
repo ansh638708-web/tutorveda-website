@@ -68,9 +68,9 @@ header .wrap{display:flex;align-items:center;gap:14px;padding-block:10px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
 .logo img{width:52px;height:52px;border-radius:50%}
 .logo b{display:block;font:800 21px Sora,sans-serif;color:var(--navy)}.logo b i{font-style:normal;color:var(--or)}
-.logo small{display:block;font-size:12.5px;color:var(--mute);font-weight:600}
+.logo small{display:block;font-size:12.5px;color:var(--mute);font-weight:600;white-space:nowrap}
 nav{display:flex;align-items:center;gap:2px}
-nav>a,.dd>button{font:600 15px "Plus Jakarta Sans",sans-serif;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:10px;background:none;border:0;cursor:pointer}
+nav>a,.dd>button{white-space:nowrap;font:600 15px "Plus Jakarta Sans",sans-serif;color:var(--ink);text-decoration:none;padding:10px 11px;border-radius:10px;background:none;border:0;cursor:pointer}
 nav>a:hover,.dd>button:hover{color:var(--b5);background:var(--b0)}
 .dd{position:relative}
 .dd>button::after{content:"▾";margin-left:5px;font-size:11px}
@@ -80,8 +80,9 @@ nav>a:hover,.dd>button:hover{color:var(--b5);background:var(--b0)}
 .menu a{display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14.5px}
 .menu a:hover{background:var(--b0);color:var(--b5)}
 .menu a.all{color:var(--or);border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.hget{white-space:nowrap}
 #burger{display:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
-@media(max-width:1080px){
+@media(max-width:1280px){
  #burger{display:block}.hget{display:none}
  nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;background:#fff;padding:8px max(4vw,16px) 16px;border-bottom:1px solid var(--line);max-height:75vh;overflow:auto}
  nav.open{display:flex}
