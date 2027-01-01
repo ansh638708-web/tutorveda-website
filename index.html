@@ -117,6 +117,9 @@ nav>a:hover,.dd>button:hover{color:var(--b5);background:var(--b0)}
 .demo-tag{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #fed7aa;color:var(--or2);padding:6px 14px;border-radius:999px;font-weight:800;font-size:13.5px}
 .demo-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--or);box-shadow:0 0 0 4px rgba(249,115,22,.2)}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
+.rate{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:#fff;border:1px solid #fde68a;border-radius:999px;padding:8px 16px 8px 12px;box-shadow:var(--sh)}
+.rate i{font-style:normal;color:#f59e0b;font-size:18px;letter-spacing:1px}
+.rate b{font:800 18px Sora,sans-serif}.rate span{color:var(--mute);font-weight:600;font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px}
 .stat{background:var(--b0);border:1px solid var(--b1);border-radius:16px;padding:16px;text-align:center;box-shadow:var(--sh)}
 .stat b{display:block;font:800 clamp(22px,2.4vw,28px) Sora,sans-serif}
@@ -399,6 +402,7 @@ footer .logo b{color:#fff}footer .logo small{color:#94a3b8}
    <p class="desc">Tutorveda connects you with <b>verified home tutors in Lucknow</b> and <b>online tutors</b> for <b>Class 1 to 12</b> (CBSE, ICSE &amp; State Boards), <b>competitive exams</b> like JEE, NEET, CUET, CAT, CLAT and IELTS, and skills like <b>coding, spoken English, music and arts</b>. One-to-one classes, flexible timings and a free demo before you decide.</p>
    <div class="proof"><span>Verified tutors</span><span>No hidden fees</span><span>Quick response</span><span>Replace tutor anytime</span></div>
    <div class="cta"><a class="btn b" href="#demo">Book free demo</a><a class="btn wa wa-link" href="https://wa.me/918881502560">Chat on WhatsApp</a></div>
+   <div class="rate" role="img" aria-label="Parent rating 4.9 out of 5"><i aria-hidden="true">★★★★★</i><b>4.9/5</b><span>Parent rating</span></div>
    <div class="stats">
     <div class="stat"><b class="gt">2500+</b><span>Tutor network</span></div>
     <div class="stat"><b class="gt">65+</b><span>Subjects &amp; exams</span></div>
@@ -611,7 +615,7 @@ $('prev').addEventListener('click', ()=>car.scrollBy({left:-step(),behavior:'smo
 $('next').addEventListener('click', ()=>car.scrollBy({left:step(),behavior:'smooth'}));
 car.addEventListener('keydown', e=>{ if(e.key==='ArrowRight'){e.preventDefault();car.scrollBy({left:step(),behavior:'smooth'})} if(e.key==='ArrowLeft'){e.preventDefault();car.scrollBy({left:-step(),behavior:'smooth'})} });
 
-const STRIP = ['2500+ tutors in our network','100% verified tutors','Free demo class','Home & online tuition','CBSE · ICSE · State boards','Class 1 to 12','JEE, NEET, CUET, CAT & CLAT','IELTS, SAT & GRE','Coding, music & arts','Replace tutor anytime','No advance payment'];
+const STRIP = ['4.9/5 parent rating','2500+ tutors in our network','100% verified tutors','Free demo class','Home & online tuition','CBSE · ICSE · State boards','Class 1 to 12','JEE, NEET, CUET, CAT & CLAT','IELTS, SAT & GRE','Coding, music & arts','Replace tutor anytime','No advance payment'];
 $('strip').innerHTML = [...STRIP,...STRIP].map(s=>`<span>${s}</span>`).join('');
 
 const FEATS = [
