@@ -346,7 +346,7 @@ def head(title, desc, url, ld):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/pages.css?v=2">
+<link rel="stylesheet" href="css/pages.css?v=3">
 {ld_html}
 </head>
 <body>
