@@ -34,7 +34,7 @@
 .rvmore{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:18px}.rvmore[hidden]{display:none}
 .rvmore small{color:var(--mute);font-size:13px}
 button.btn{border:0;cursor:pointer;font:700 15.5px "Plus Jakarta Sans",sans-serif}
-.rvf{position:relative;background:#fff;border-radius:24px;padding:clamp(20px,3vw,28px);box-shadow:0 20px 50px rgba(15,32,68,.12);border:1px solid var(--line);display:grid;gap:12px;position:sticky;top:90px;scroll-margin-top:90px}
+.rvf{position:relative;background:var(--b0);border-radius:24px;padding:clamp(20px,3vw,28px);box-shadow:0 20px 50px rgba(15,32,68,.12);border:1px solid var(--b1);display:grid;gap:12px;position:sticky;top:90px;scroll-margin-top:90px}
 .rvf h2{font-size:22px}.rvf>p{color:var(--mute);margin:-6px 0 0;font-size:14.5px}
 .rvf label{display:block;font-weight:700;font-size:13.5px;color:#334155}
 .rvf input,.rvf textarea{width:100%;margin-top:5px;font:16px/1.5 "Plus Jakarta Sans",sans-serif;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--g50);color:var(--ink)}
@@ -47,6 +47,8 @@ button.btn{border:0;cursor:pointer;font:700 15.5px "Plus Jakarta Sans",sans-seri
 .rvf .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .rvf .btn{width:100%}
 .err{color:#dc2626;font-size:14px;font-weight:700}.err:empty{display:none}
+#rv-btn{background:linear-gradient(135deg,#fb923c,#fdba74);color:#fff;box-shadow:0 10px 24px rgba(249,115,22,.25)}
+.rvf input,.rvf textarea{background:#fff}
 .rvok{display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:14px;padding:14px;font-weight:600}.rvok.on{display:block}
 .note{font-size:12.5px;color:var(--mute);margin:0}
 @media(max-width:900px){.rv{grid-template-columns:minmax(0,1fr)}.rvf{position:relative;top:0;order:-1}}
