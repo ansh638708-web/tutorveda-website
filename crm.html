@@ -594,7 +594,7 @@ function renderReviews(){
   <td data-l="Review"><div style="max-width:420px;white-space:pre-line;overflow-wrap:anywhere">${esc(r.review)}</div></td>
   <td data-l="Status"><span class="pill ${RSC[r.status]}">${RS[r.status]}</span></td>
   <td data-l="Actions"><div class="acts">${r.status!=='approved'?'<button class="btn g sm" data-act="approve">✓ Approve</button>':''}${r.status==='approved'?'<button class="btn y sm" data-act="hide">Hide</button>':''}<button class="btn r sm" data-act="del">Delete</button></div></td>
- </tr>`).join('') || `<tr><td colspan="6" class="empty">${REVIEWS.length ? 'No reviews in this list.' : 'No reviews yet. Send parents the link tutorveda.in/#review on WhatsApp.'}</td></tr>`;
+ </tr>`).join('') || `<tr><td colspan="6" class="empty">${REVIEWS.length ? 'No reviews in this list.' : 'No reviews yet. Send parents the link tutorveda.in/reviews.html on WhatsApp.'}</td></tr>`;
  const p = count('pending'); $('c-rev').textContent = p; $('c-rev').hidden = !p;
 }
 async function onReviewClick(e){

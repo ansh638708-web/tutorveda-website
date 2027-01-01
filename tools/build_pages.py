@@ -289,7 +289,7 @@ PAGES = [
     },
 ]
 
-NAV = [("index.html", "Home"), ("about.html", "About us"), ("home-tutor-lucknow.html", "Home tutors in Lucknow"), ("index.html#jobs", "Tuition jobs"), ("contact.html", "Contact us")]
+NAV = [("index.html", "Home"), ("about.html", "About us"), ("home-tutor-lucknow.html", "Home tutors in Lucknow"), ("index.html#jobs", "Tuition jobs"), ("reviews.html", "Reviews"), ("contact.html", "Contact us")]
 
 LEGAL_NAME = "TUTORVEDA"
 ADDRESS = "Azeez Nagar, Madiyaon, Sitapur Road, Lucknow, Uttar Pradesh – 226021"
@@ -346,7 +346,7 @@ def head(title, desc, url, ld):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/pages.css?v=2">
 {ld_html}
 </head>
 <body>
@@ -365,7 +365,7 @@ def foot(wa):
 <footer><div class="wrap">
  <div class="cols">
   <div><h4>Tutorveda</h4><p style="margin:0 0 12px">Verified home and online tutors in Lucknow for Class 1 to 12, all boards, JEE and NEET.</p>
-   <ul><li><a href="about.html">About us</a></li><li><a href="contact.html">Contact us</a></li><li><a href="tutor.html">Join as a tutor</a></li><li><a href="index.html#jobs">Tuition jobs</a></li></ul></div>
+   <ul><li><a href="about.html">About us</a></li><li><a href="contact.html">Contact us</a></li><li><a href="tutor.html">Join as a tutor</a></li><li><a href="index.html#jobs">Tuition jobs</a></li><li><a href="reviews.html">Parent reviews</a></li></ul></div>
   <div><h4>Tuition in Lucknow</h4><ul>{tuition}</ul></div>
   <div><h4>Contact</h4><ul><li><a href="tel:{PHONE1}">📞 {PHONE1_TXT}</a></li><li><a href="tel:{PHONE2}">📞 {PHONE2_TXT}</a></li><li><a href="https://wa.me/{WA}">💬 WhatsApp: {PHONE1_TXT}</a></li><li><a href="https://wa.me/{WA_BIZ}">💬 WhatsApp Business: {WA_BIZ_TXT}</a></li><li><a href="mailto:{EMAIL}">✉️ {EMAIL}</a></li><li><a href="mailto:{EMAIL2}">✉️ {EMAIL2}</a></li><li><a href="{INSTA}">📷 Instagram</a></li>{fb}<li>📍 {esc(ADDRESS)}</li></ul></div>
  </div>
